@@ -100,7 +100,7 @@ $('defs').innerHTML = MOTIF.map((m, i) => sym('m' + i, m)).join('') + Object.ent
   + sym('fl', petals(6, 24, 19, 14, '#f58fc0') + '<circle cx="50" cy="50" r="15" fill="#fff3b0"/>') + sym('flg', petals(8, 26, 19, 12, '#ffb400') + '<circle cx="50" cy="50" r="16" fill="#a85b00"/>');
 const APPLE = '<ellipse cx="50" cy="90" rx="24" ry="4" fill="#000" opacity=".2"/><path d="M50 34C36 22 14 28 14 54c0 22 16 36 27 36 4 0 6-2 9-2s5 2 9 2c11 0 27-14 27-36 0-26-22-32-36-20Z" fill="#d8262a" stroke="#fff" stroke-width="5" paint-order="stroke"/><path d="M26 44q5-8 13-8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"/>',
   STEM = '<path d="M50 36q-1-12 6-20" stroke="#5b3a1e" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M57 24c4-13 18-15 26-12-4 12-15 17-26 12Z" fill="#2f8a3f"/>';
-$('defs').innerHTML += sym('owl', '<ellipse cx="50" cy="93" rx="28" ry="4" fill="#000" opacity=".18"/><path d="M20 20L34 26Q50 18 66 26L80 20Q86 40 84 60 82 92 50 92T16 60Q14 40 20 20Z" fill="#7a5a9e"/><path d="M17 50Q6 66 18 84 28 74 26 54ZM83 50q11 16-1 34-10-10-8-30Z" fill="#5d4180"/><path d="M50 56c16 0 22 12 20 24-3 9-11 12-20 12s-17-3-20-12c-2-12 4-24 20-24Z" fill="#e9dcf5"/><path d="M40 68q3 4 6 0M54 68q3 4 6 0M47 77q3 4 6 0M37 80q3 4 6 0M57 80q3 4 6 0" stroke="#7a5a9e" stroke-width="2.500" fill="none" stroke-linecap="round"/><circle cx="35" cy="42" r="15" fill="#fff"/><circle cx="65" cy="42" r="15" fill="#fff"/><circle cx="36" cy="43" r="7.500" fill="#2a1840"/><circle cx="64" cy="43" r="7.500" fill="#2a1840"/><circle cx="38.500" cy="40" r="2.500" fill="#fff"/><circle cx="66.500" cy="40" r="2.500" fill="#fff"/><g fill="none" stroke="#ffc928" stroke-width="3.500"><circle cx="35" cy="42" r="16"/><circle cx="65" cy="42" r="16"/><path d="M50 41h1"/></g><path d="M44 51L50 62 56 51Z" fill="#ffa62b"/><path d="M38 92v4M43 92v4M57 92v4M62 92v4" stroke="#ffa62b" stroke-width="4" stroke-linecap="round"/>') + sym('box', '<rect x="14" y="42" width="72" height="48" rx="6" fill="#7b4ee0"/><rect x="8" y="30" width="84" height="20" rx="6" fill="#9b72f2"/><path d="M42 30h16v60H42Z" fill="#ffd23f"/><path d="M50 30C38 6 18 10 24 22c4 8 16 8 26 8ZM50 30C62 6 82 10 76 22c-4 8-16 8-26 8Z" fill="#ffd23f" stroke="#d99a00" stroke-width="2.500"/>') + sym('ap', APPLE + STEM) + sym('apb', APPLE + '<path d="M90 36c-9-3-15 2-15 9-8 0-11 7-8 13-6 4-4 13 3 15 1 6 8 9 14 6 6-9 10-30 6-43Z" fill="#fff3cf"/>' + STEM);
+$('defs').innerHTML += sym('owl', '<ellipse cx="50" cy="93" rx="28" ry="4" fill="#000" opacity=".18"/><path d="M20 20L34 26Q50 18 66 26L80 20Q86 40 84 60 82 92 50 92T16 60Q14 40 20 20Z" fill="#7a5a9e"/><path d="M17 50Q6 66 18 84 28 74 26 54ZM83 50q11 16-1 34-10-10-8-30Z" fill="#5d4180"/><path d="M50 56c16 0 22 12 20 24-3 9-11 12-20 12s-17-3-20-12c-2-12 4-24 20-24Z" fill="#e9dcf5"/><path d="M40 68q3 4 6 0M54 68q3 4 6 0M47 77q3 4 6 0M37 80q3 4 6 0M57 80q3 4 6 0" stroke="#7a5a9e" stroke-width="2.500" fill="none" stroke-linecap="round"/><circle cx="35" cy="42" r="15" fill="#fff"/><circle cx="65" cy="42" r="15" fill="#fff"/><circle cx="36" cy="43" r="7.500" fill="#2a1840"/><circle cx="64" cy="43" r="7.500" fill="#2a1840"/><circle cx="38.500" cy="40" r="2.500" fill="#fff"/><circle cx="66.500" cy="40" r="2.500" fill="#fff"/><g fill="none" stroke="#ffc928" stroke-width="3.500"><circle cx="35" cy="42" r="16"/><circle cx="65" cy="42" r="16"/><path d="M50 41h1"/></g><path d="M44 51L50 62 56 51Z" fill="#ffa62b"/><path d="M38 92v4M43 92v4M57 92v4M62 92v4" stroke="#ffa62b" stroke-width="4" stroke-linecap="round"/>') + sym('box', '<rect x="14" y="42" width="72" height="48" rx="6" fill="#7b4ee0"/><rect x="8" y="30" width="84" height="20" rx="6" fill="#9b72f2"/><path d="M42 30h16v60H42Z" fill="#ffd23f"/><path d="M50 30C38 6 18 10 24 22c4 8 16 8 26 8ZM50 30C62 6 82 10 76 22c-4 8-16 8-26 8Z" fill="#ffd23f" stroke="#d99a00" stroke-width="2.500"/>') + sym('jel', '<path d="M43 60h14v36H43Z" fill="#8a5a2c"/><ellipse cx="50" cy="95" rx="22" ry="4" fill="#000" opacity=".2"/><rect x="9" y="5" width="82" height="70" rx="14" fill="#8a5a2c"/><rect x="14" y="10" width="72" height="60" rx="10" fill="#fff3cf"/>') + sym('nyil', '<path d="M50 14L74 40H60V66H40V40H26Z" stroke-linejoin="round" stroke-width="4"/>') + sym('kav', '<ellipse cx="50" cy="88" rx="40" ry="6" fill="#000" opacity=".2"/><path d="M12 62C6 34 24 12 50 11c28 0 44 22 38 52-3 18-18 25-39 25S16 80 12 62Z" stroke-width="4"/><path d="M26 34q8-12 22-13" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".7"/>') + sym('ap', APPLE + STEM) + sym('apb', APPLE + '<path d="M90 36c-9-3-15 2-15 9-8 0-11 7-8 13-6 4-4 13 3 15 1 6 8 9 14 6 6-9 10-30 6-43Z" fill="#fff3cf"/>' + STEM);
 const OLD = [null, 'masni', 'koszoru', 'sal', 'eper', 'szemuveg', 'telisapka', 'szalma', 'fejhallgato', 'gomba', 'varazslo', 'korona', 'bukosisak', 'unikornis'];   // 1.1 előtti mentések ruhái
 const item = id => WEAR.find(w => w[0] === id);
 const outfit = p => { if (p.w) return p.w; const o = item(OLD[p.hat]); return o ? { [o[1]]: o[0] } : {}; };
@@ -112,7 +112,7 @@ const openD = id => { const d = $(id); d.tabIndex = -1; d.showModal(); d.focus({
 
 /* ---------- Mentés ---------- */
 const KEY = 'sundoku-v1', WIP = 'sundoku-wip-v1';
-const newP = (id, name) => ({ id, name, t: 0, hat: 1, w: null, own: [], col: 0, auto: 1, warn: 0, done: {}, end: {}, seen: 0, quiz: 1, lvl: 1, qz: 0, deeds: [], take: null });
+const newP = (id, name) => ({ id, name, t: 0, hat: 1, w: null, own: [], col: 0, auto: 1, warn: 0, done: {}, end: {}, seen: 0, quiz: 1, lvl: 1, qz: 0, deeds: [], take: null, saw: [], rest: 1 });
 let S = { players: [newP('p1', '1. játékos')], gone: {} }, D = { cur: 'p1', sound: 1, wip: {} };
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -127,7 +127,7 @@ function merge(a, b) {
     if (!raw || gone[raw.id]) continue;
     const p = { ...newP(raw.id, raw.name), ...raw, own: Array.isArray(raw.own) ? raw.own : legacy(raw) }, q = out.get(p.id);
     if (!q) { out.set(p.id, p); continue; }
-    const m = { ...(p.t > q.t ? p : q), done: { ...q.done }, end: { ...q.end }, seen: Math.max(p.seen, q.seen), qz: Math.max(p.qz, q.qz), deeds: [...new Map([...q.deeds, ...p.deeds].map(d => [d.k + d.d, d])).values()].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : 1), own: [...new Set([...q.own, ...p.own])].sort() };
+    const m = { ...(p.t > q.t ? p : q), done: { ...q.done }, end: { ...q.end }, seen: Math.max(p.seen, q.seen), saw: [...new Set([...q.saw, ...p.saw])].sort(), qz: Math.max(p.qz, q.qz), deeds: [...new Map([...q.deeds, ...p.deeds].map(d => [d.k + d.d, d])).values()].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : 1), own: [...new Set([...q.own, ...p.own])].sort() };
     for (const [k, v] of Object.entries(p.done)) { const w = m.done[k]; m.done[k] = w ? { t: Math.min(w.t, v.t), g: Math.max(w.g, v.g) } : v; }
     for (const [k, v] of Object.entries(p.end)) m.end[k] = Math.max(m.end[k] || 0, v);
     out.set(p.id, m);
@@ -227,11 +227,13 @@ const sfx = Object.fromEntries(['mark', 'off', 'tap', 'crunch', 'bad', 'help', '
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#tools,#win,#dwear,#plist,#slist,.qopts,.gift') && b.id !== 'snd' && b.id !== 'drnd') sfx.tap(); });
 
 /* ---------- Pályák ---------- */
-const WORLDS = [['Tanulókert', 'Pici kertek, itt minden kiderül.'], ['Virágoskert', '6 süni, bemelegítés az agynak.'], ['Gyümölcsös', '7 süni, itt már figyelni kell.'], ['Erdőszél', '8 süni, igazi fejtörők.'], ['Varázserdő', '9 süni, a legravaszabb kertek.'], ['Almáskert', 'Új szabály: minden alma mellett ül egy süni.'], ['Mesterkert', '9 süni, almák, a legnehezebb fejtörők. Csak bátraknak!']];
-const ENDLESS = [['k', 'Könnyű', '6 süni'], ['m', 'Közepes', '7 süni'], ['h', 'Nehéz', '8 süni'], ['x', 'Agytörő', '9 süni']];
+const WORLDS = [['Tanulókert', 'Pici kertek, itt minden kiderül.'], ['Virágoskert', '6 süni, bemelegítés az agynak.'], ['Gyümölcsös', '7 süni, itt már figyelni kell.'], ['Erdőszél', '8 süni, igazi fejtörők.'], ['Varázserdő', '9 süni, a legravaszabb kertek.'], ['Almáskert', 'Minden alma mellett ül egy süni.'], ['Mesterkert', '9 süni, almák, a legnehezebb fejtörők. Csak bátraknak!'], ['Ösvénykert', 'Amerre a tábla mutat, ott lakik valahol egy süni.'], ['Kavicskert', 'A kavics száma megsúgja, hány süni ül körülötte.'], ['Kalandkert', 'Almák, táblák és kavicsok egyszerre!']];
+// Ebben a sorrendben követik egymást: egyszerre csak egy új szabály, köztük ismerős kertekkel. Az azonosítók nem változnak, a mentések miatt.
+const PATH = [0, 1, 5, 2, 7, 3, 8, 4, 9, 6], RULEW = [5, 7, 8, 9], ICON = { 5: 'a', 6: 'a', 7: 'j', 8: 'k', 9: 'ajk' };
+const ENDLESS = [['k', 'Könnyű', '6 süni'], ['m', 'Közepes', '7 süni'], ['h', 'Nehéz', '8 süni'], ['x', 'Agytörő', '9 süni'], ['v', 'Vegyes', 'Almák, táblák, kavicsok']];
 const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
 const dayNo = s => { const [y, m, d] = s.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 0, 1)) / 864e5); };
-const fromPool = (key, k) => { const a = POOLS[key], L = a.length * 8, i = ((k % L) + L) % L, p = Engine.parse(a[i % a.length]); return { n: p.n, reg: Engine.turn(p.n, p.reg, i / a.length | 0) }; };
+const fromPool = (key, k) => { const a = POOLS[key], L = a.length * 8, i = ((k % L) + L) % L, p = Engine.parse(a[i % a.length]); return Engine.turnAll(p, i / a.length | 0); };
 // azonosítók: w0-3 (kert), dk-2026-12-27 / dh-… (napi), ek-12 (végtelen)
 function level(id) {
   const [a, b] = [id.slice(0, 2), id.slice(3)];
@@ -240,7 +242,13 @@ function level(id) {
   return { ...fromPool(a[1], +b * 787 + 5), name: ENDLESS.find(e => e[0] === a[1])[1] + ' ' + (+b + 1) + '.' };
 }
 const nextIn = (p, w) => { const i = WORLD_LEVELS[w].findIndex((_, i) => !p.done[`w${w}-${i}`]); return i < 0 ? null : `w${w}-${i}`; };
-const nextWorld = p => { for (let w = 0; w < WORLDS.length; w++) for (let i = 0; i < WORLD_LEVELS[w].length; i++) if (!p.done[`w${w}-${i}`]) return `w${w}-${i}`; return null; };
+const begun = (p, w) => WORLD_LEVELS[w].some((_, i) => p.done[`w${w}-${i}`]);
+// Folytatás: ahol legutóbb játszott; ha az kész, akkor ahol már tart valahol; végül az első érintetlen kert
+const nextWorld = p => { const o = PATH.filter(w => nextIn(p, w)), l = D.last?.[p.id], w = o.includes(l) ? l : o.filter(w => begun(p, w)).at(-1) ?? o[0]; return w === undefined ? null : nextIn(p, w); };
+const newRule = p => RULEW.find(w => !begun(p, w)) ?? RULEW.find(w => nextIn(p, w));
+// kis kép egy jelről: alma, útjelző (irány), kavics (szám); done: teljesült-e már
+const clue = (t, v = 1, done) => t === 'a' ? `<use href="#${done ? 'apb' : 'ap'}" width="100" height="100"/>` : t === 'j' ? `<use href="#jel" width="100" height="100"/><g transform="translate(12 2) rotate(${v * 90} 38 38) scale(.76)" fill="${done ? '#4caf50' : '#c2185b'}" stroke="${done ? '#1f6b2c' : '#7c0f3a'}"><use href="#nyil" width="100" height="100"/></g>` : `<g fill="${done ? '#8fd07f' : '#d9d5cc'}" stroke="${done ? '#2f7d3b' : '#77716a'}"><use href="#kav" width="100" height="100"/></g><text x="50" y="72" text-anchor="middle" font-size="60" font-weight="800" fill="#1f2a22">${v}</text>`;
+const pic = (t, v) => `<svg viewBox="0 0 100 100" aria-hidden="true">${clue(t, v)}</svg>`;
 const wipKey = id => me().id + '|' + id;
 
 /* ---------- Nézetek ---------- */
@@ -250,7 +258,7 @@ document.querySelectorAll('.back').forEach(b => { b.innerHTML = BACK; b.onclick 
 function show(v) {
   document.querySelectorAll('.petal').forEach(e => e.remove());
   clearTimeout(qTimer); view = v; document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
-  if (v === 'home') { home(); $('home').scrollTop = 0; } if (v === 'worlds') worlds(); if (v === 'endless') endless(); if (v === 'dress') dress(); if (v === 'deeds') deedsView();
+  if (v === 'home') { home(); $('home').scrollTop = 0; } if (v === 'worlds') { worlds(); const p = me(), id = G?.L.w !== undefined ? G.L.w : +(nextWorld(p) || 'w0')[1], e = $('wlist').querySelector('.w' + id); $('wlist').scrollTop += e.getBoundingClientRect().top - $('wlist').getBoundingClientRect().top; } if (v === 'endless') endless(); if (v === 'dress') dress(); if (v === 'deeds') deedsView();
 }
 function home() {
   const p = me();
@@ -266,6 +274,7 @@ function home() {
   <g class="night">${[[60, 190], [120, 170], [290, 180], [350, 170], [250, 270]].map(([x, y]) => `<circle class="glow" cx="${x}" cy="${y}" r="3" fill="#e8ff7a"/>`).join('')}</g>`;
   const nx = nextWorld(p); $('cont').dataset.id = nx || 'e';
   { const g = giftIn(p); $('dhint').textContent = g ? `Ajándék: ${g} kert` : 'Minden ruha megvan'; }
+  { const w = newRule(p); $('toNew').hidden = w === undefined; $('toEndless').classList.toggle('wide', w === undefined); if (w !== undefined) { $('toNew').dataset.w = w; $('toNew').innerHTML = pic(ICON[w][0], w === 8 ? 2 : 1) + `<span>${WORLDS[w][0]}<small>${begun(p, w) ? 'Folytasd!' : 'Új szabály!'}</small></span>`; } }
   $('khint').textContent = qLeftText(p); { const dn = doneNow(p).length, tk = taken(p); $('jhint').textContent = tk ? 'Vállaltad: ' + Deeds.get(tk.k)[2] : dn ? `Ezen a héten ${dn} kész` : 'E heti feladat: válassz egyet!'; }
   $('cont').innerHTML = nx ? `${total(p) ? 'Folytatás' : 'Kezdjük!'}<small>${S.players.length > 1 ? esc(p.name) + ': ' : ''}${level(nx).name}</small>` : 'Végtelen kert<small>Minden kert kész, bajnok!</small>';
   for (const [k, n, s] of [['dk', 'Kis kert', '6 süni'], ['dh', 'Nagy kert', '8 süni']]) { const d = p.done[k + '-' + today()]; $(k).innerHTML = n + '<small>' + (d ? 'Kész, ' + clock(d.t) : s) + '</small>'; }
@@ -273,8 +282,8 @@ function home() {
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const flower = d => d ? `<svg viewBox="0 0 100 100"><use href="#${d.g ? 'flg' : 'fl'}"/></svg>` : '';
 function worlds() {
-  const p = me(), nx = nextWorld(p), na = nextIn(p, 5);
-  $('wlist').innerHTML = WORLDS.map(([n, d], w) => `<section class="world"><div class="wrap"><h3>${n}</h3><p>${d}</p><div class="lv">${WORLD_LEVELS[w].map((_, i) => { const id = `w${w}-${i}`, x = p.done[id]; return `<button data-id="${id}" class="${x ? 'ok' : ''} ${id === nx || id === na ? 'next' : ''}" aria-label="${n} ${i + 1}${x ? ', kész' : ''}">${i + 1}${flower(x)}</button>`; }).join('')}</div></div></section>`).join('');
+  const p = me(), nx = nextWorld(p);
+  $('wlist').innerHTML = PATH.map(w => [...WORLDS[w], w, nextIn(p, w)]).map(([n, d, w, na]) => `<section class="world w${w}"><div class="wrap"><h3>${n}${[...(ICON[w] || '')].map((t, i) => pic(t, t === 'k' ? 2 : 1)).join('')}</h3><p>${d}</p><div class="lv">${WORLD_LEVELS[w].map((_, i) => { const id = `w${w}-${i}`, x = p.done[id]; return `<button data-id="${id}" class="${x ? 'ok' : ''} ${id === nx || RULEW.includes(w) && id === na ? 'next' : ''}" aria-label="${n} ${i + 1}${x ? ', kész' : ''}">${i + 1}${flower(x)}</button>`; }).join('')}</div></div></section>`).join('');
 }
 $('wlist').onclick = e => { const b = e.target.closest('[data-id]'); if (b) play(b.dataset.id, 'worlds'); };
 function endless() { const p = me(); $('ehog').innerHTML = hogSvg(p, 'joy'); $('elist').innerHTML = ENDLESS.map(([k, n, s]) => `<button class="btn e${k}" data-k="${k}"><span><b>${n}</b><small>${s}</small></span><em>${p.end[k] ? p.end[k] + ' kész' : 'Kezdjük!'}</em></button>`).join(''); }
@@ -325,30 +334,36 @@ function redress() { const p = me(); G.el.forEach((e, k) => { e[1].querySelector
 const az = w => /^[aáeéiíoóöőuúüű]/i.test(w) ? 'az ' : 'a ', azN = k => (k === 1 || k === 5 ? 'az ' : 'a ') + k + '.', Cap = s => s[0].toUpperCase() + s.slice(1);
 const bed = g => BEDS[G.pal[g]][0];
 const list = a => a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' és ' + a.at(-1);
-const unitName = u => u.kind === 'apple' ? 'az alma' : u.kind === 'reg' ? az(bed(u.i)) + bed(u.i) : azN(u.i + 1) + (u.kind === 'row' ? ' sor' : ' oszlop');
-const unitIn = u => u.kind === 'apple' ? (G.P.apples.length > 1 ? 'a kiemelt alma mellett' : 'az alma mellett') : u.kind === 'reg' ? az(bed(u.i)) + bed(u.i) + 'ban' : azN(u.i + 1) + (u.kind === 'row' ? ' sorban' : ' oszlopban');
+const unitName = u => u.kind === 'apple' ? 'az alma' : u.kind === 'sign' ? 'a tábla' : u.kind === 'reg' ? az(bed(u.i)) + bed(u.i) : azN(u.i + 1) + (u.kind === 'row' ? ' sor' : ' oszlop');
+const unitIn = u => u.kind === 'apple' ? (G.L.apples.length > 1 ? 'a kiemelt alma mellett' : 'az alma mellett') : u.kind === 'sign' ? (G.L.signs.length > 1 ? 'a kiemelt nyíl útján' : 'a nyíl útján') : u.kind === 'reg' ? az(bed(u.i)) + bed(u.i) + 'ban' : azN(u.i + 1) + (u.kind === 'row' ? ' sorban' : ' oszlopban');
 
 function play(id, from) {
-  const L = level(id), A = L.apples || [], P = Engine.prep(L.n, L.reg, A), sol = Engine.solve(L.n, L.reg, 1, A)[0].map((c, r) => r * L.n + c);
+  const L = level(id), P = Engine.prep(L.n, L.reg, L), sol = Engine.solve(L.n, L.reg, 1, L)[0].map((c, r) => r * L.n + c);
   let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;   // az ágyások színe pályánként más
   const pal = BEDS.map((_, i) => i); for (let i = 8; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [pal[i], pal[j]] = [pal[j], pal[i]]; }
   const w = D.wip[wipKey(id)], good = w && w.st.length === P.N;
   G = { id, from, L, P, sol, pal, st: good ? [...w.st].map(Number) : Array(P.N).fill(0), undo: [], sec: good ? w.sec : 0, helped: good ? w.helped : 0, t0: Date.now(), won: false, hint: null, cur: -1, msg: null };
   show('game'); $('gname').textContent = L.name; $('play').hidden = false; $('win').hidden = true;
   build(); paint(); intro();
-  rules(A.length > 0); const need = A.length ? 2 : 1; if (me().seen < need) { me().seen = need; save(); openD('dRules'); }
+  if (L.w !== undefined) D.last = { ...D.last, [me().id]: L.w };
+  // új jelnél egyszer megmutatjuk a szabályát
+  const p = me(), kinds = [L.apples.length && 'a', L.signs.length && 'j', L.stones.length && 'k'].filter(Boolean), fresh = kinds.filter(k => !p.saw.includes(k) && !(k === 'a' && p.seen > 1));
+  rules(kinds); if (!p.seen || fresh.length) { if (p.seen && fresh.length) rules(fresh, true); p.seen = Math.max(p.seen, 1); p.saw = [...new Set([...p.saw, ...kinds])].sort(); save(); openD('dRules'); }
 }
 function intro() {
   if (coach()) return autoHint();
   const t = G.id === 'w0-1' ? 'Ügyes vagy! Most te jössz egyedül. Ha elakadsz, a Segíts! gomb megmutatja, hol nézelődj.'
     : G.id === 'w0-3' ? 'Nagyobb a kert, öt süni keres helyet. Azzal az ágyással kezdd, ahol a legkevesebb hely van!'
     : G.L.w === 5 ? (G.L.i ? 'Ne feledd: minden alma fölött, alatt vagy mellette pontosan egy süni ül.' : 'Az alma elárul valamit: fölötte, alatta vagy mellette ül egy süni. Kezdd ott a keresést!')
+    : G.L.w === 7 ? (G.L.i ? 'Ne feledd: a nyíl irányában, a kert széléig pontosan egy süni ül. Koppints a táblára, és megmutatja az útját!' : 'A tábla utat mutat: a nyíl irányában, a kert széléig valahol ül egy süni. Koppints rá, és meglátod, hol keresd!')
+    : G.L.w === 8 ? (G.L.i ? 'Ne feledd: a kavics száma megmondja, hány süni ül a körülötte lévő nyolc kockán. Sarkosan is számít!' : 'A kavics számol: ennyi süni ül körülötte, sarkosan is. Koppints rá, és meglátod, melyik kockákról van szó!')
+    : G.L.stones.length + G.L.signs.length ? 'Itt többféle jel is segít. Ha nem tudod, melyik mit jelent, koppints rá!'
     : G.L.i === 0 ? `${WORLDS[G.L.w][0]}: ${G.L.n} süni keresi a helyét. Itt is mindig ki lehet találni, sosem kell tippelni.`
     : 'Minden ágyásba, sorba és oszlopba egy süni kerül, és nem érhetnek össze.';
   say(t);
 }
 const coach = () => G.id === 'w0-0' && !me().done['w0-0'];
-const P1 = k => G.P.apples.includes(k);
+const P1 = k => G.P.items.includes(k);
 function build() {
   const { n, reg, N } = { ...G.L, N: G.P.N }, W = n * 100, p = me(); let thin = '', thick = '';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
@@ -356,16 +371,18 @@ function build() {
     if (c < n - 1) { const s = `M${x + 100} ${y}v100`; reg[k] === reg[k + 1] ? thin += s : thick += s; }
     if (r < n - 1) { const s = `M${x} ${y + 100}h100`; reg[k] === reg[k + n] ? thin += s : thick += s; }
   }
-  const cells = Array.from({ length: N }, (_, k) => { const g = G.pal[reg[k]]; return `<g class="c" transform="translate(${k % n * 100} ${(k / n | 0) * 100})"><rect class="r" width="100" height="100" fill="${BEDS[g][1]}"/> ${P1(k) ? '<use class="ap" href="#ap" x="12" y="10" width="76" height="76"/>' : `<use class="m" href="#m${g}" x="26" y="26" width="48" height="48"/>`}<use class="x" href="#tw" x="20" y="20" width="60" height="60"/></g>`; }).join('');
+  const cells = Array.from({ length: N }, (_, k) => { const g = G.pal[reg[k]]; return `<g class="c" transform="translate(${k % n * 100} ${(k / n | 0) * 100})"><rect class="r" width="100" height="100" fill="${BEDS[g][1]}"/> ${P1(k) ? '<g class="ap" transform="translate(12 10) scale(.76)"></g>' : `<use class="m" href="#m${g}" x="26" y="26" width="48" height="48"/>`}<use class="x" href="#tw" x="20" y="20" width="60" height="60"/></g>`; }).join('');
   const tops = Array.from({ length: N }, (_, k) => `<g class="c" transform="translate(${k % n * 100} ${(k / n | 0) * 100})"><g class="h" transform="translate(7 9) scale(.86)">${hog(p)}</g><rect class="hl" x="7" y="7" width="86" height="86" rx="16"/></g>`).join('');
   $('board').innerHTML = `<svg viewBox="0 0 ${W} ${W}" aria-hidden="true"><g>${cells}</g><path d="${thin}" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><path d="${thick}" stroke="#5b3a1e" stroke-width="9" stroke-linecap="round"/><g>${tops}</g></svg>`;
   const gs = $('board').querySelectorAll('.c'); G.el = Array.from({ length: N }, (_, k) => [gs[k], gs[N + k]]);
+  G.clues = [...G.L.apples.map(k => ({ k, t: 'a', u: G.P.units.find(u => u.kind === 'apple' && u.i === k) })), ...G.L.signs.map(([k, v]) => ({ k, t: 'j', v, u: G.P.units.find(u => u.kind === 'sign' && u.i === k) })), ...G.L.stones.map(([k, v]) => ({ k, t: 'k', v, u: G.P.stones.find(u => u.i === k) }))];
   G.face = Array(N).fill('ok'); $('board').classList.remove('won');
   $('count').innerHTML = Array(n).fill(hogSvg(p)).join(''); fit();
 }
 function fit() { const s = $('stage'); if (!G || !s.clientWidth) return; const k = Math.floor(Math.min(s.clientWidth - 24, s.clientHeight - 18, 600)); $('board').style.width = $('board').style.height = k + 'px'; }
 const stageRO = new ResizeObserver(fit); stageRO.observe($('stage'));
 
+const around = c => c.u.cells.filter(x => G.st[x] === 2).length;
 const hogs = () => G.st.flatMap((v, i) => v === 2 ? [i] : []);
 const blocker = c => hogs().find(h => h !== c && G.P.sees[h][c]);
 function clash() { const H = hogs(), out = []; H.forEach((a, i) => H.slice(i + 1).forEach(b => { if (G.P.sees[a][b]) out.push([a, b]); })); return out; }
@@ -379,7 +396,8 @@ function paint(fresh = -1) {
     cls(k, 'cause', !!h && h.cause.includes(k)); cls(k, 'bad', !!h && h.bad.includes(k)); cls(k, 'good', !!h && h.good.includes(k));
     const f = G.won ? 'joy' : bad.has(k) ? 'ouch' : 'ok'; if (G.face[k] !== f) { G.face[k] = f; G.el[k][1].querySelector('.f').setAttribute('href', '#f-' + f); }
   }
-  G.P.units.forEach(u => { if (u.kind === 'apple') G.el[u.i][0].querySelector('.ap').setAttribute('href', u.cells.some(c => G.st[c] === 2) ? '#apb' : '#ap'); });
+  // a kavics akkor zöld, ha megvan a száma, és a nullásnál is ki van zárva minden kocka körülötte
+  G.clues.forEach(c => { const m = around(c), done = c.t !== 'k' ? m > 0 : m === c.v && (m > 0 || G.won || c.u.cells.every(x => G.st[x] === 1 || H.some(h => G.P.sees[h][x]))); if (c.done !== done) { c.done = done; G.el[c.k][0].querySelector('.ap').innerHTML = clue(c.t, c.v, done); } });
   $('board').classList.toggle('dim', !!h && !h.soft);
   [...$('count').children].forEach((e, i) => e.classList.toggle('in', i < H.length));
 }
@@ -389,20 +407,26 @@ function say(t, face = 'ok', btn = null) {
 }
 function nudge(k) { G.el[k][1].classList.remove('nudge'); void G.el[k][1].getBoundingClientRect(); G.el[k][1].classList.add('nudge'); setTimeout(() => G && G.el[k]?.[1].classList.remove('nudge'), 450); }
 function snap() { G.undo.push(G.st.join('')); if (G.undo.length > 300) G.undo.shift(); }
-function tick() { if (!G || G.won) return; const d = (Date.now() - G.t0) / 1000; G.t0 = Date.now(); if (d < 120 && !document.hidden) G.sec += d; }
+function tick() { if (!G || G.won) return; const d = (Date.now() - G.t0) / 1000; G.t0 = Date.now(); if (d < 120 && !document.hidden) { G.sec += d; D.brk = Date.now() - (D.brk?.t || 0) > BREAK.gap ? { s: d, t: Date.now() } : { s: D.brk.s + d, t: Date.now() }; } }
+// Húsz perc játék után a süni ásít egyet, és szünetet javasol. Semmit nem zár le, a beállításokban kikapcsolható.
+const BREAK = { every: 1200, gap: 6e5 };
 function keep() {
   tick(); const k = wipKey(G.id); delete D.wip[k]; if (!G.won && G.st.some(Boolean)) D.wip[k] = { st: G.st.join(''), sec: Math.round(G.sec), helped: G.helped };
   const ks = Object.keys(D.wip); while (ks.length > 24) delete D.wip[ks.shift()]; put(WIP, D);
 }
 function after(fresh = -1) {   // minden lépés után
   const stale = G.hint || G.alert; G.hint = null; G.alert = false; const bad = clash(), H = hogs();
-  if (H.length === G.L.n && !bad.length && G.P.units.every(u => u.cells.some(c => G.st[c] === 2))) return win();
+  if (H.length === G.L.n && !bad.length && G.P.units.every(u => u.cells.some(c => G.st[c] === 2)) && G.P.stones.every(u => around({ u }) === u.k)) return win();
   paint(fresh); keep();
   if (bad.length) { const [a, b] = bad.find(x => x.includes(fresh)) || bad[0]; sfx.bad(); G.alert = true; return say(clashText(a, b), 'ouch'); }
   if (fresh >= 0 && (me().warn || G.L.w === 0) && !G.sol.includes(fresh)) { sfx.bad(); nudge(fresh); G.alert = true; return say('Hm, ez a süni nem érzi itt jól magát. Próbáld máshol!', 'ouch'); }
+  // kavicsok: túl sok a süni, vagy már nem fér oda elég
+  const free = c => !P1(c) && !G.st[c] && !H.some(h => G.P.sees[h][c]), over = G.P.stones.find(u => around({ u }) > u.k), few = G.P.stones.find(u => around({ u }) + u.cells.filter(free).length < u.k);
+  if (over) { sfx.bad(); nudge(over.i); G.alert = true; return say(over.k ? `A kavicson ${over.k} áll, de már ${around({ u: over })} süni ül körülötte. Valamelyik nem oda való.` : 'A nullás kavics körül nem lakhat senki. Ez a süni máshová való!', 'ouch'); }
   // elfogyott-e valahol a hely?
   const open = G.P.units.find(u => !u.cells.some(c => G.st[c] === 2) && u.cells.every(c => P1(c) || G.st[c] === 1 || H.some(h => G.P.sees[h][c])));
   if (open) { G.alert = true; return say(Cap(unitIn(open)) + ' elfogyott a hely, pedig ott is lakik egy süni. Valami nem jó helyen van.', 'ouch'); }
+  if (few) { G.alert = true; return say(`Az egyik kavicson ${few.k} áll, de már nem fér köré ennyi süni. Valami nem jó helyen van.`, 'ouch'); }
   if (coach()) return autoHint();
   if (fresh >= 0) { const left = G.L.n - H.length; say(left === 1 ? 'Már csak egy süni keresi a helyét!' : `Szuper, még ${left} süni keresi a helyét.`); }
   else if (stale) say('Így már jó. Nézd meg, hol maradt a legkevesebb hely!');
@@ -412,7 +436,11 @@ const bite = k => { if (G.P.units.some(u => u.kind === 'apple' && u.cells.includ
 function set(k, v) { snap(); G.st[k] = v; if (v === 2) { sfx.hog(hogs().length - 1); bite(k); } else v ? sfx.mark() : sfx.off(); after(v === 2 ? k : -1); }
 function tap(k) {
   if (G.won) return;
-  if (P1(k)) { sfx.mark(); return say('Ez az alma helye. Süni csak fölé, alá vagy mellé ülhet, sarkosan nem számít.'); }
+  if (P1(k)) {   // a jel elmondja, mit tud, és megmutatja a hozzá tartozó kockákat
+    const c = G.clues.find(c => c.k === k), n = c.t === 'k' ? c.v - around(c) : 0; sfx.mark(); G.hint = { cause: [...c.u.cells, k], bad: [], good: [], soft: true }; paint();
+    return say(c.t === 'a' ? 'Az alma mellett pontosan egy süni ül: fölötte, alatta vagy mellette. Sarkosan nem számít.' : c.t === 'j' ? 'A nyíl útján, a kert széléig pontosan egy süni ül valahol. A táblán túl, visszafelé nem számít.'
+      : c.v ? `Körülötte pontosan ${c.v} süni ül, sarkosan is számít.${n > 0 && n < c.v ? ` Még ${n} hiányzik.` : n === 0 ? ' Már megvan mind!' : ''}` : 'Nulla! A körülötte lévő kockákon egyetlen süni sem ülhet.');
+  }
   const v = G.st[k], b = blocker(k);
   if (v !== 2 && me().auto && b !== undefined) { sfx.off(); nudge(b); return say(`Itt nem lehet süni, mert ${blockWhy(k, b)}.`); }
   set(k, (v + 1) % 3);
@@ -431,7 +459,7 @@ B.addEventListener('pointermove', e => {
   for (let i = 1; i <= m; i++) brush(Math.round(r0 + (r1 - r0) * i / m) * n + Math.round(c0 + (c1 - c0) * i / m));
   drag.last = k;
 });
-function brush(k) { if (P1(k)) return; if (drag.mode === 'on' && G.st[k] === 0) G.st[k] = 1; else if (drag.mode === 'off' && G.st[k] === 1) G.st[k] = 0; else return; sfx.mark(); if (G.hint) { G.hint = null; say('Ügyes, haladj tovább!'); } paint(); }
+function brush(k) { if (P1(k)) return; if (drag.mode === 'on' && G.st[k] === 0) G.st[k] = 1; else if (drag.mode === 'off' && G.st[k] === 1) G.st[k] = 0; else return; sfx.mark(); if (G.hint) { G.hint = null; if (!G.L.stones.length) say('Ügyes, haladj tovább!'); } paint(); }
 const endDrag = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (d.mode === null) { if (e.type === 'pointerup') tap(d.k); } else if (d.mode !== 'no') after(); };
 B.addEventListener('pointerup', endDrag); B.addEventListener('pointercancel', endDrag);
 B.addEventListener('keydown', e => {
@@ -447,16 +475,23 @@ function findHint() {
   const wm = G.sol.filter(c => G.st[c] === 1);
   if (wm.length) return { cause: [], bad: [], good: wm, text: wm.length > 1 ? 'Ezekre a kockákra ágacska került, pedig kellenek még.' : 'Erre a kockára ágacska került, pedig kell még.', btn: 'Vedd le', act: () => wm.forEach(c => G.st[c] = 0) };
   const H = hogs(), cand = Uint8Array.from(G.st, (v, k) => v || P1(k) || H.some(h => G.P.sees[h][k]) ? 0 : 1), s = Engine.step(G.P, cand, H); if (!s) return null;
-  const many = s.elim && s.elim.length > 1, base = { bad: s.elim || [], good: s.type === 1 ? [s.place] : [], cause: s.type === 1 ? s.cause.filter(c => c !== s.place) : s.cause, btn: s.type === 1 ? 'Tedd oda' : 'Tegyél oda ágacskát', act: () => s.type === 1 ? G.st[s.place] = 2 : s.elim.forEach(c => G.st[c] = 1), fresh: s.type === 1 ? s.place : -1 };
-  if (s.type === 1) base.text = `${Cap(unitIn(s.unit))} már csak egy szabad kocka maradt. Oda süni kell!`;
-  else if (s.type === 2) base.text = `${s.unit.kind === 'apple' ? Cap(unitIn(s.unit)) + ' ülő süni' : Cap(unitName(s.unit)) + ' sünije'} csak ${unitIn(s.into)} férhet el. ${{ row: 'A sor többi kockája', col: 'Az oszlop többi kockája', reg: 'Az ágyás többi kockája', apple: 'Az alma többi szomszédja' }[s.into.kind]} ezért kiesik.`;
+  const put = s.place !== undefined, many = s.elim && s.elim.length > 1, base = { bad: s.elim || [], good: put ? [s.place] : [], cause: put ? s.cause.filter(c => c !== s.place) : s.cause, btn: put ? 'Tedd oda' : 'Tegyél oda ágacskát', act: () => put ? G.st[s.place] = 2 : s.elim.forEach(c => G.st[c] = 1), fresh: put ? s.place : -1 };
+  if (s.stone) { const k = s.stone.k, v = G.L.stones.length > 1 ? 'a kiemelt kavics' : 'a kavics', oda = many ? 'Ezekre' : 'Erre';
+    base.cause = [...base.cause.filter(c => !base.bad.includes(c)), s.stone.i];
+    base.text = s.why === 'full' ? (k ? `${Cap(v)} körül már megvan ${k === 1 ? 'az az egy' : 'mind a ' + k} süni, amennyit a száma kér. A többi kocka körülötte üres marad.` : `${Cap(v)}on 0 áll: körülötte egyetlen süni sem lakhat.`)
+      : s.why === 'must' ? `${Cap(v)} körül még ${s.need === 1 ? "egy" : "két"} süninek kell ülnie. Ez csak úgy jön ki, ha ide is kerül egy!`
+      : s.why === 'fit' ? `Ha ${many ? 'valamelyik' : 'a'} piros keretes kockán ülne süni, ${v} körül nem férne el ${k} süni. Oda tehát nem kerülhet.`
+      : `Bárhogy ülnek le a sünik ${v} köré, ${many ? 'ezeket a kockákat' : 'ezt a kockát'} mindenképp kizárják. ${oda} ágacska való.`;
+  }
+  else if (s.type === 1) base.text = `${Cap(unitIn(s.unit))} már csak egy szabad kocka maradt. Oda süni kell!`;
+  else if (s.type === 2) base.text = `${s.unit.kind === 'apple' || s.unit.kind === 'sign' ? Cap(unitIn(s.unit)) + ' ülő süni' : Cap(unitName(s.unit)) + ' sünije'} csak ${unitIn(s.into)} férhet el. ${{ row: 'A sor többi kockája', col: 'Az oszlop többi kockája', reg: 'Az ágyás többi kockája', apple: 'Az alma többi szomszédja', sign: 'A nyíl útjának többi kockája' }[s.into.kind]} ezért kiesik.`;
   else if (s.type === 3) base.text = `Ha ${many ? 'valamelyik' : 'a'} piros keretes kockán ülne süni, ${unitIn(s.unit)} egy hely sem maradna. Oda tehát nem kerülhet.`;
   else {
     const num = s.set.length === 2 ? 'két' : 'három', sing = s.lines === 'row' ? 'sor' : 'oszlop', ls = i => list([...i].sort((a, b) => a - b).map(x => azN(x + 1))) + ' ' + sing;
     base.text = s.lineIdx ? `${Cap(list(s.set.map(unitName)))} sünijei csak ${ls(s.lineIdx).replace(/ (sor|oszlop)$/, s.lines === 'row' ? ' sorban' : ' oszlopban')} férnek el. Ez a ${num} ${sing} betelt, más ágyás sünije nem jöhet ide.`
       : `${Cap(ls(s.set.map(u => u.i)))} sünijei csak ${list(s.regs.map(g => az(bed(g)) + bed(g) + 'ban'))} férnek el. Ezek az ágyások máshol már nem kaphatnak sünit.`;
   }
-  for (const u of [s.unit, s.into]) if (u?.kind === 'apple') base.cause = [...base.cause, u.i];   // az almát is kiemeljük
+  for (const u of [s.unit, s.into]) if (u?.kind === 'apple' || u?.kind === 'sign') base.cause = [...base.cause, u.i];   // a jelet is kiemeljük
   return base;
 }
 function showHint(soft) {
@@ -467,13 +502,14 @@ const autoHint = () => showHint(true);
 /* Két lépcső: 1. rávezetés – megmutatja, hol érdemes nézelődni, de a megoldást nem; ingyen van, és nem viszi el az aranyvirágot.
    2. teljes segítség – a Bagoly-próba három jó válaszáért. A beállításokban ki lehet kapcsolni. */
 function nudgeHint() {
-  const wrong = hogs().some(x => !G.sol.includes(x)), wm = G.sol.some(c => G.st[c] === 1), H = hogs(), W = { row: 'ezt a sort', col: 'ezt az oszlopot', reg: 'ezt az ágyást', apple: 'az alma körüli kockákat' };
+  const wrong = hogs().some(x => !G.sol.includes(x)), wm = G.sol.some(c => G.st[c] === 1), H = hogs(), W = { row: 'ezt a sort', col: 'ezt az oszlopot', reg: 'ezt az ágyást', apple: 'az alma körüli kockákat', sign: 'a nyíl útját' };
   const base = { bad: [], good: [], cause: [], tip: true, soft: true };
   if (wrong) return { ...base, face: 'ouch', text: 'Valamelyik süni nem jó helyen ül. Nézd végig őket egyesével!' };
   if (wm) return { ...base, text: 'Valahová ágacska került, pedig ott süni lakik. Melyik lehet az?' };
   const cand = Uint8Array.from(G.st, (v, k) => v || P1(k) || H.some(x => G.P.sees[x][k]) ? 0 : 1), s = Engine.step(G.P, cand, H); if (!s) return null;
-  if (s.type === 1) return { ...base, cause: s.unit.cells, text: `Nézd meg jól ${W[s.unit.kind]}! Hány kocka maradt még szabadon?` };
-  if (s.type < 4) return { ...base, cause: s.unit.kind === 'apple' ? [...s.cause, s.unit.i] : s.cause, text: 'A kiemelt kockák egyikén biztosan süni lakik. Hová nem kerülhet emiatt másik süni?' };
+  if (s.stone) return { ...base, cause: [...s.stone.cells, s.stone.i], text: s.stone.k ? 'Számolj a kiemelt kavics körül! Hány süni hiányzik még, és hol férnek el úgy, hogy ne szúrják egymást?' : 'Nézd meg a nullás kavicsot! Mit árul el a körülötte lévő kockákról?' };
+  if (s.type === 1) return { ...base, cause: s.unit.kind === 'sign' || s.unit.kind === 'apple' ? [...s.unit.cells, s.unit.i] : s.unit.cells, text: `Nézd meg jól ${W[s.unit.kind]}! Hány kocka maradt még szabadon?` };
+  if (s.type < 4) return { ...base, cause: s.unit.kind === 'apple' || s.unit.kind === 'sign' ? [...s.cause, s.unit.i] : s.cause, text: 'A kiemelt kockák egyikén biztosan süni lakik. Hová nem kerülhet emiatt másik süni?' };
   return { ...base, cause: s.cause, text: s.lineIdx ? `Nézd együtt a kiemelt ágyásokat! Hány ${s.lines === 'row' ? 'sorban' : 'oszlopban'} férnek el a sünijeik?` : `Nézd együtt a kiemelt ${s.lines === 'row' ? 'sorokat' : 'oszlopokat'}! Hány ágyásban férnek el a sünijeik?` };
 }
 const hintLabel = on => { $('hint').querySelector('span').textContent = on ? 'Bagoly-próba' : 'Segíts!'; $('hint').classList.toggle('owl', on); };
@@ -583,11 +619,12 @@ function win() {
   const now = total(p), gift = Math.floor(now / EVERY) > Math.floor(before / EVERY) ? grant(p) : null;
   const left = giftIn(p);
   let next = null, lab = 'Következő kert';
-  if (a[0] === 'w') { const k = `w${G.L.w}-${G.L.i + 1}`; next = WORLD_LEVELS[G.L.w][G.L.i + 1] ? k : G.L.w < WORLDS.length - 1 ? `w${G.L.w + 1}-0` : null; if (next && next[1] !== G.id[1]) lab = 'Irány: ' + WORLDS[+next[1]][0]; }
+  if (a[0] === 'w') { const k = `w${G.L.w}-${G.L.i + 1}`; next = WORLD_LEVELS[G.L.w][G.L.i + 1] ? k : nextIn(p, PATH[PATH.indexOf(G.L.w) + 1] ?? G.L.w) || nextWorld(p); if (next && next[1] !== G.id[1]) lab = 'Irány: ' + WORLDS[+next[1]][0]; }
   else if (a[0] === 'e') next = 'e' + a[1] + '-' + (p.end[a[1]]);
   else { const o = (a === 'dk' ? 'dh' : 'dk') + G.id.slice(2); if (!p.done[o]) { next = o; lab = a === 'dk' ? 'Jöhet a nagy kert' : 'Jöhet a kis kert'; } }
+  const rest = p.rest && !gift && D.brk?.s >= BREAK.every ? Math.round(D.brk.s / 60) : 0; if (rest) { D.brk.s = 0; put(WIP, D); }
   const cheer = ['Mindenki hazatalált!', 'Ez az, remek munka!', 'Boldog az egész kert!', 'Ezt jól kigondoltad!'][now % 4];
-  $('win').innerHTML = `<h2>${cheer}</h2><p>Idő: ${clock(t)}${g ? '. Segítség nélkül, jár az aranyvirág!' : ''}</p>${gift ? '<button id="gift"></button>' : left ? `<p class="prog">${dots(EVERY - left)}<span>${left === 1 ? 'Már csak egy kert az ajándékig!' : `Még ${left} kert az ajándékig`}</span></p>` : ''}<div class="row"><button class="btn" id="wBack">Vissza</button>${next ? `<button class="btn go" id="wNext">${lab}</button>` : '<button class="btn go" id="wHome">Kezdőlap</button>'}</div>`;
+  $('win').innerHTML = `<h2>${cheer}</h2><p>Idő: ${clock(t)}${g ? '. Segítség nélkül, jár az aranyvirág!' : ''}</p>${gift ? '<button id="gift"></button>' : rest ? `<p class="rest">${hogSvg(p, 'joy')}<span><b>Ááá, elálmosodtam!</b> Már ${rest} perce játszunk. Nyújtózz egyet, igyál egy pohár vizet, nézz ki az ablakon! A kertek megvárnak.</span></p>` : left ? `<p class="prog">${dots(EVERY - left)}<span>${left === 1 ? 'Már csak egy kert az ajándékig!' : `Még ${left} kert az ajándékig`}</span></p>` : ''}<div class="row"><button class="btn" id="wBack">Vissza</button>${next ? `<button class="btn go" id="wNext">${lab}</button>` : '<button class="btn go" id="wHome">Kezdőlap</button>'}</div>`;
   $('play').hidden = true; $('win').hidden = false;
   $('wBack').onclick = () => show(G.from); if (next) $('wNext').onclick = () => play(next, G.from); else $('wHome').onclick = () => show('home');
   if (gift) giftBox($('gift'), p, gift, 'game');
@@ -599,14 +636,19 @@ let rules;
 { // szabályok, kis táblákkal
   const mini = (cells, hg, x) => `<svg viewBox="0 0 300 300" aria-hidden="true">${cells.map((g, i) => `<rect x="${i % 3 * 100 + 2}" y="${(i / 3 | 0) * 100 + 2}" width="96" height="96" rx="10" fill="${BEDS[g][1]}"/>`).join('')}${x.map(i => `<use href="#tw" x="${i % 3 * 100 + 22}" y="${(i / 3 | 0) * 100 + 22}" width="56" height="56"/>`).join('')}${hg.map(i => `<use href="#h-ok" x="${i % 3 * 100 + 6}" y="${(i / 3 | 0) * 100 + 5}" width="88" height="88"/>`).join('')}</svg>`;
   const A = [0, 0, 1, 0, 1, 1, 2, 2, 1];
-  const ap = `<div class="apr"><svg viewBox="0 0 300 300" aria-hidden="true">${[0, 1, 1, 0, 0, 1, 2, 2, 2].map((g, i) => `<rect x="${i % 3 * 100 + 2}" y="${(i / 3 | 0) * 100 + 2}" width="96" height="96" rx="10" fill="${BEDS[[4, 1, 3][g]][1]}"/>`).join('')}<use href="#apb" x="110" y="108" width="80" height="80"/><use href="#h-ok" x="206" y="105" width="88" height="88"/>${[[1, 0], [0, 1], [1, 2]].map(([x, y]) => `<rect x="${x * 100 + 14}" y="${y * 100 + 14}" width="72" height="72" rx="14" fill="none" stroke="#17351f" stroke-width="6" stroke-dasharray="12 10"/>`).join('')}</svg><p><b>Az alma szabálya</b><br>Minden alma fölött, alatt vagy közvetlenül mellette ül egy süni. Sarkosan nem számít. Az alma kockájára nem ülhet senki.</p></div>`;
-  rules = on => { $('rlist').innerHTML = (on ? ap : '') + [['Minden ágyásban egy süni lakik.', A, [3], [0, 1]], ['Minden sorban csak egy süni lehet.', A, [3], [4, 5]], ['Minden oszlopban csak egy süni lehet.', A, [1], [4, 7]], ['A süni szúr! Még sarkosan sem érhetnek össze.', A, [4], [0, 1, 2, 3, 5, 6, 7, 8]]].map(([t, c, h, x]) => `<div>${mini(c, h, x)}<p>${t}</p></div>`).join(''); }; rules(false);
+  const card = (t, regs, item, hg, ring, title, text) => `<div class="apr"><svg viewBox="0 0 300 300" aria-hidden="true">${regs.map((g, i) => `<rect x="${i % 3 * 100 + 2}" y="${(i / 3 | 0) * 100 + 2}" width="96" height="96" rx="10" fill="${BEDS[g][1]}"/>`).join('')}<g transform="translate(${item[0] % 3 * 100 + 10} ${(item[0] / 3 | 0) * 100 + 8}) scale(.8)">${clue(t, item[1], true)}</g>${hg.map(i => `<use href="#h-ok" x="${i % 3 * 100 + 6}" y="${(i / 3 | 0) * 100 + 5}" width="88" height="88"/>`).join('')}${ring.map(i => `<rect x="${i % 3 * 100 + 14}" y="${(i / 3 | 0) * 100 + 14}" width="72" height="72" rx="14" fill="none" stroke="#17351f" stroke-width="6" stroke-dasharray="12 10"/>`).join('')}</svg><p><b>${title}</b><br>${text}</p></div>`;
+  const CARDS = {
+    a: card('a', [4, 1, 1, 4, 4, 1, 3, 3, 3], [4], [5], [1, 3, 7], 'Az alma szabálya', 'Minden alma fölött, alatt vagy közvetlenül mellette ül egy süni. Sarkosan nem számít.'),
+    j: card('j', [2, 2, 1, 2, 5, 1, 5, 5, 1], [3, 1], [5], [4], 'Az útjelző szabálya', 'Amerre a nyíl mutat, ott a kert széléig pontosan egy süni ül. Lehet közel, lehet messze is.'),
+    k: card('k', [4, 4, 1, 4, 3, 1, 3, 3, 1], [4, 2], [0, 5], [1, 2, 3, 6, 7, 8], 'A kavics szabálya', 'A szám megmondja, hány süni ül a körülötte lévő nyolc kockán. Itt a sarkok is számítanak!') };
+  const BASE = [['Minden ágyásban egy süni lakik.', A, [3], [0, 1]], ['Minden sorban csak egy süni lehet.', A, [3], [4, 5]], ['Minden oszlopban csak egy süni lehet.', A, [1], [4, 7]], ['A süni szúr! Még sarkosan sem érhetnek össze.', A, [4], [0, 1, 2, 3, 5, 6, 7, 8]]];
+  rules = (kinds, only) => { $('rlist').innerHTML = kinds.map(k => CARDS[k]).join('') + (only ? '<p class="only">A jelek kockájára nem ülhet süni. Ha elfelejted, mit tud egy jel, koppints rá a táblán! A többi szabály marad a régi.</p>' : BASE.map(([t, c, h, x]) => `<div>${mini(c, h, x)}<p>${t}</p></div>`).join('')); $('dRules').querySelector('h2').textContent = only ? 'Új szabály!' : 'Hogyan lakjanak a sünik?'; $('dRules').querySelector('.how').hidden = !!only; }; rules([]);
 }
 document.querySelectorAll('dialog').forEach(d => { d.querySelector('.close').onclick = () => { if (d.id === 'dGate') gate = null; d.close(); }; if (d.id !== 'dQuiz') d.addEventListener('click', e => { if (e.target === d) d.close(); }); });
 function sndIcon() { $('snd').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/>${D.sound ? '<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`; $('snd').setAttribute('aria-pressed', !!D.sound); }
 function settings() {
-  const p = me(); $('slist').innerHTML = [['sound', D.sound, 'Hangok', 'Némított telefonon is szólhat. Kikapcsolva nem zavarja a zenédet.'], ['auto', p.auto, 'Automatikus ágacskák', 'A letett süni kizárt kockáit megjelöli.'], ['warn', p.warn, 'Szóljon, ha tévedek', 'A Tanulókertben mindig szól.']].map(([k, v, t, s]) => `<button class="sw" role="switch" data-s="${k}" aria-checked="${!!v}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i></i></button>`).join('') + `<div class="seg"><p>Segítség: ${esc(p.name)}</p>${[['1', 'Bagoly-próbával'], ['0', 'Szabadon']].map(([v, t]) => `<button data-g="quiz:${v}" aria-pressed="${!!p.quiz === (v === '1')}">${t}</button>`).join('')}</div>${p.quiz ? `<div class="seg"><p>Kérdések nehézsége</p>${[[1, '7–9 év'], [2, '10–12 év'], [3, 'Nagyoknak']].map(([v, t]) => `<button data-g="lvl:${v}" aria-pressed="${p.lvl === v}">${t}</button>`).join('')}</div>` : ''}` + `<div class="try" ${D.sound ? '' : 'hidden'}><p>Nem hallod? Koppints mindkettőre, és maradj annál, amelyik szól. A hangerőt közben a telefon oldalán állítsd.</p><button data-e="file" aria-pressed="${engine() === 'file'}">1. hang</button><button data-e="web" aria-pressed="${engine() === 'web'}">2. hang</button></div>` + '<button class="btn" id="setRules" style="width:100%;margin-top:10px;background:var(--bg)">Szabályok</button>';
-  $('setRules').onclick = () => { rules(true); $('dSet').close(); openD('dRules'); };
+  const p = me(); $('slist').innerHTML = [['sound', D.sound, 'Hangok', 'Némított telefonon is szólhat. Kikapcsolva nem zavarja a zenédet.'], ['auto', p.auto, 'Automatikus ágacskák', 'A letett süni kizárt kockáit megjelöli.'], ['warn', p.warn, 'Szóljon, ha tévedek', 'A Tanulókertben mindig szól.'], ['rest', p.rest, 'Szünetet javasoljon', 'Húsz perc játék után a süni elálmosodik.']].map(([k, v, t, s]) => `<button class="sw" role="switch" data-s="${k}" aria-checked="${!!v}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i></i></button>`).join('') + `<div class="seg"><p>Segítség: ${esc(p.name)}</p>${[['1', 'Bagoly-próbával'], ['0', 'Szabadon']].map(([v, t]) => `<button data-g="quiz:${v}" aria-pressed="${!!p.quiz === (v === '1')}">${t}</button>`).join('')}</div>${p.quiz ? `<div class="seg"><p>Kérdések nehézsége</p>${[[1, '7–9 év'], [2, '10–12 év'], [3, 'Nagyoknak']].map(([v, t]) => `<button data-g="lvl:${v}" aria-pressed="${p.lvl === v}">${t}</button>`).join('')}</div>` : ''}` + `<div class="try" ${D.sound ? '' : 'hidden'}><p>Nem hallod? Koppints mindkettőre, és maradj annál, amelyik szól. A hangerőt közben a telefon oldalán állítsd.</p><button data-e="file" aria-pressed="${engine() === 'file'}">1. hang</button><button data-e="web" aria-pressed="${engine() === 'web'}">2. hang</button></div>` + '<button class="btn" id="setRules" style="width:100%;margin-top:10px;background:var(--bg)">Szabályok</button>';
+  $('setRules').onclick = () => { rules(['a', 'j', 'k']); $('dSet').close(); openD('dRules'); };
 }
 let gate = null;   // a segítség beállítását felnőtt-kérdés védi, különben az első dolguk lenne kikapcsolni
 function openGate(k, v) { const a = 12 + Math.floor(Math.random() * 7), n = 6 + Math.floor(Math.random() * 4); gate = { k, v, ok: a * n }; $('gq').textContent = `Mennyi ${a} · ${n}?`; $('gin').value = ''; $('gmsg').textContent = ''; openD('dGate'); }
@@ -615,7 +657,7 @@ const openGate2 = g => { $('dGate').close(); openGate(g.k, g.v); $('gmsg').textC
 $('slist').onclick = e => { const gb = e.target.closest('[data-g]'); if (gb) { const [k, v] = gb.dataset.g.split(':'); if (+me()[k] !== +v) { sfx.tap(); openGate(k, +v); } return; } const t = e.target.closest('[data-e]'); if (t) { D.eng = t.dataset.e; save(); sound('win'); return settings(); } const b = e.target.closest('[data-s]'); if (!b) return; const k = b.dataset.s; if (k === 'sound') { D.sound = D.sound ? 0 : 1; if (!D.sound) hush(); } else { me()[k] = me()[k] ? 0 : 1; me().t = Date.now(); } save(); settings(); sndIcon(); k === 'sound' ? sfx.help() : sfx.mark(); };
 $('gear').onclick = () => { settings(); openD('dSet'); };
 $('snd').onclick = () => { D.sound = D.sound ? 0 : 1; if (!D.sound) hush(); save(); sndIcon(); sfx.help(); };
-$('rulesB').onclick = () => openD('dRules');
+$('rulesB').onclick = () => { rules([G.L.apples.length && 'a', G.L.signs.length && 'j', G.L.stones.length && 'k'].filter(Boolean)); openD('dRules'); };
 let delArm = '', renaming = false; const MAXP = 8;
 const freeName = n => { const base = n.replace(/ \d+$/, '').slice(0, 11), has = new Set(S.players.map(p => p.name)); if (!has.has(n)) return n; let i = 2; while (has.has(base + ' ' + i)) i++; return base + ' ' + i; };
 function addPlayer(name, like) {   // új mentés; a többi érintetlen marad
@@ -644,7 +686,7 @@ $('addF').onsubmit = e => {
 };
 $('cont').onclick = () => $('cont').dataset.id === 'e' ? show('endless') : play($('cont').dataset.id, 'home');
 $('dk').onclick = () => play('dk-' + today(), 'home'); $('dh').onclick = () => play('dh-' + today(), 'home');
-$('toWorlds').onclick = () => show('worlds'); $('toApple').onclick = () => { const n = nextIn(me(), 5); n ? play(n, 'home') : show('worlds'); }; $('toEndless').onclick = () => show('endless'); $('toDress').onclick = () => openDress('home'); $('sceneSvg').onclick = e => { if (e.target.closest('.sway')) { sfx.hog(4); openDress('home'); } }; $('gdress').onclick = () => openDress('game'); $('talk').onclick = e => { if (e.target.closest('svg')) { sfx.tap(); openDress('game'); } };
+$('toWorlds').onclick = () => show('worlds'); $('toNew').onclick = () => play(nextIn(me(), +$('toNew').dataset.w), 'home'); $('toEndless').onclick = () => show('endless'); $('toDress').onclick = () => openDress('home'); $('sceneSvg').onclick = e => { if (e.target.closest('.sway')) { sfx.hog(4); openDress('home'); } }; $('gdress').onclick = () => openDress('game'); $('talk').onclick = e => { if (e.target.closest('svg')) { sfx.tap(); openDress('game'); } };
 document.addEventListener('visibilitychange', () => { if (!G || G.won) return; if (document.hidden) { const d = (Date.now() - G.t0) / 1000; if (view === 'game' && d < 120) G.sec += d; keep(); } G.t0 = Date.now(); if (!document.hidden && view === 'home') home(); });
 
 /* ---------- Indulás ---------- */

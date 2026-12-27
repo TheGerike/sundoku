@@ -1,5 +1,5 @@
 // Minden kiadásnál emeld a verziót: ettől frissül a telefonokon.
-const CACHE = 'sundoku-1.6.0', FILES = ['./', 'engine.js', 'levels.js', 'quiz.js', 'deeds.js', 'game.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-180.png', 'fonts/baloo-2-latin-500-normal.woff2', 'fonts/baloo-2-latin-ext-500-normal.woff2', 'fonts/baloo-2-latin-700-normal.woff2', 'fonts/baloo-2-latin-ext-700-normal.woff2', 'fonts/baloo-2-latin-800-normal.woff2', 'fonts/baloo-2-latin-ext-800-normal.woff2'];
+const CACHE = 'sundoku-1.7.0', FILES = ['./', 'engine.js', 'levels.js', 'quiz.js', 'deeds.js', 'game.js', 'manifest.webmanifest', 'icons/icon-192.png', 'icons/icon-180.png', 'fonts/baloo-2-latin-500-normal.woff2', 'fonts/baloo-2-latin-ext-500-normal.woff2', 'fonts/baloo-2-latin-700-normal.woff2', 'fonts/baloo-2-latin-ext-700-normal.woff2', 'fonts/baloo-2-latin-800-normal.woff2', 'fonts/baloo-2-latin-ext-800-normal.woff2'];
 let old = false;
 self.addEventListener('install', e => e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, { cache: 'reload' })))).then(() => self.skipWaiting())));
 // csak a saját régi tárát törli, a címen futó többi alkalmazásét nem

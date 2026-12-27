@@ -62,7 +62,7 @@ svg{display:block}[hidden]{display:none!important}
 .daily p{font-size:15px;color:var(--soft);line-height:1.25}.daily h3{font-size:19px;line-height:1.2}
 .daily div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .daily .btn{background:var(--sun);color:#3a2a00;box-shadow:0 4px 0 #c99a10;flex-direction:column;gap:0;line-height:1.15}.daily .btn small{font-weight:500;font-size:14px}
-#toApple span,#toDress span,#toQuiz span,#toDeeds span{line-height:1.1;text-align:left}#toApple small,#toDress small,#toQuiz small,#toDeeds small{display:block;font-weight:500;font-size:14px}
+#toNew span,#toDress span,#toQuiz span,#toDeeds span{line-height:1.1;text-align:left}#toNew small,#toDress small,#toQuiz small,#toDeeds small{display:block;font-weight:500;font-size:14px}
 #menu .btn svg{width:34px;height:34px;flex:none}
 .sway{cursor:pointer;animation:sway 4s ease-in-out infinite;transform-origin:50px 90px}@keyframes sway{50%{transform:rotate(3deg)}}
 .glow{animation:glow 3s ease-in-out infinite}.glow:nth-child(2n){animation-delay:1.3s}@keyframes glow{50%{opacity:.15}}
@@ -83,7 +83,7 @@ svg{display:block}[hidden]{display:none!important}
   <button class="btn wide" id="toDeeds"><svg viewBox="0 0 100 100"><path d="M50 88C14 64 6 40 18 24c10-12 26-8 32 6 6-14 22-18 32-6 12 16 4 40-32 64Z" fill="#ff4f7d"/><path d="M50 74V46M50 56c-12 0-16-8-16-16 10 0 16 6 16 16ZM50 62c12 0 16-8 16-16-10 0-16 6-16 16Z" stroke="#fff" stroke-width="4" stroke-linecap="round" fill="#5fbf55"/></svg><span>Jótett-kártyák<small id="jhint"></small></span></button>
   <button class="btn" id="toWorlds"><svg viewBox="0 0 100 100"><use href="#m2"/></svg>Kertek</button>
   <button class="btn" id="toDress"><svg viewBox="16 -4 68 48"><use href="#a-eper" width="100" height="100"/></svg><span>Öltöztető<small id="dhint"></small></span></button>
-  <button class="btn" id="toApple"><svg viewBox="0 0 100 100"><use href="#ap"/></svg><span>Almáskert<small>Új szabály!</small></span></button>
+  <button class="btn" id="toNew"></button>
   <button class="btn" id="toEndless">Végtelen kert</button>
   <button class="btn wide" id="toWho">Játékosok, új játék</button>
  </div>
@@ -91,11 +91,12 @@ svg{display:block}[hidden]{display:none!important}
 
 <style>
 .world{padding-block:14px 20px}.world h3{font-size:21px;line-height:1.15}.world p{font-size:15px;line-height:1.3}
-.world:nth-child(1){background:#ffd45e;color:#3b2900}.world:nth-child(2){background:#f58a9b;color:#3f0615}.world:nth-child(3){background:#ffa95c;color:#3d1c00}.world:nth-child(4){background:#7fc4f2;color:#04263d}.world:nth-child(5){background:#4a2f7a;color:#fff}.world:nth-child(6){background:#a81d2b;color:#fff}.world:nth-child(7){background:#17303f;color:#fff}
-.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:9px;margin-top:12px}
+.w0{background:#ffd45e;color:#3b2900}.w1{background:#f58a9b;color:#3f0615}.w2{background:#ffa95c;color:#3d1c00}.w3{background:#7fc4f2;color:#04263d}.w4{background:#4a2f7a;color:#fff}.w5{background:#a81d2b;color:#fff}.w6{background:#17303f;color:#fff}.w7{background:#8fdcb4;color:#04301f}.w8{background:#d8cfc0;color:#2b241a}.w9{background:#2446a6;color:#fff}
+.world h3{display:flex;align-items:center;gap:6px}.world h3 svg{position:static;width:32px;height:32px;flex:none}
+#worlds{overflow:hidden}#wlist{flex:1;min-height:0;overflow:auto;overscroll-behavior:contain}.lv{display:grid;grid-template-columns:repeat(auto-fill,minmax(50px,1fr));gap:9px;margin-top:12px}
 .lv button{position:relative;height:52px;border-radius:15px;background:rgba(255,255,255,.55);font-weight:800;font-size:19px;color:inherit}
-.world:nth-child(n+5) .lv button{background:rgba(255,255,255,.2)}
-.world:nth-child(n) .lv button.ok{background:#fff;color:#23402a}.lv button.next{outline:3px solid var(--berry);outline-offset:1px}.world:nth-child(n+5) .lv button.next{outline-color:var(--sun)}
+.world:is(.w4,.w5,.w6,.w9) .lv button{background:rgba(255,255,255,.2)}
+.world.world .lv button.ok.ok{background:#fff;color:#23402a}.lv button.next{outline:3px solid var(--berry);outline-offset:1px}.world:is(.w4,.w5,.w6,.w9) .lv button.next{outline-color:var(--sun)}
 .lv svg{position:absolute;right:-5px;top:-7px;width:25px;height:25px}
 </style>
 <section id="worlds" class="view"><div class="bar wrap"><button class="ico back" aria-label="Vissza"></button><h2>Kertek</h2></div><div id="wlist"></div></section>
@@ -103,7 +104,7 @@ svg{display:block}[hidden]{display:none!important}
 <style>
 .pick{display:grid;gap:14px;padding-block:8px 24px}
 .pick .btn{justify-content:space-between;text-align:left;padding:12px 18px}.pick b{font-size:20px;display:block;line-height:1.15}.pick small{font-size:15px;font-weight:500}
-.ek{background:#f58a9b;color:#3f0615;box-shadow:0 4px 0 #c65468}.em{background:#ffa95c;color:#3d1c00;box-shadow:0 4px 0 #cf7a2c}.eh{background:#7fc4f2;color:#04263d;box-shadow:0 4px 0 #4590c2}.ex{background:#4a2f7a;color:#fff;box-shadow:0 4px 0 #2e1b52}#ehog{width:min(44vw,190px);margin:auto auto 20px}
+.ek{background:#f58a9b;color:#3f0615;box-shadow:0 4px 0 #c65468}.em{background:#ffa95c;color:#3d1c00;box-shadow:0 4px 0 #cf7a2c}.eh{background:#7fc4f2;color:#04263d;box-shadow:0 4px 0 #4590c2}.ex{background:#4a2f7a;color:#fff;box-shadow:0 4px 0 #2e1b52}.ev{background:#2446a6;color:#fff;box-shadow:0 4px 0 #142c70}#ehog{width:min(44vw,190px);margin:auto auto 20px}
 .pick em{font-style:normal;font-size:15px;flex:none}
 </style>
 <section id="endless" class="view"><div class="bar wrap"><button class="ico back" aria-label="Vissza"></button><h2>Végtelen kert</h2></div><div class="wrap"><p>Ha elfogytak a kertek, itt mindig vár egy újabb.</p></div><div class="wrap pick" id="elist"></div><div id="ehog"></div></section>
@@ -159,7 +160,7 @@ svg[viewBox^="-10"]{overflow:visible}
 .h g{transform-origin:50px 84px}.c.new .h g{animation:pop .38s cubic-bezier(.3,1.7,.5,1)}@keyframes pop{0%{transform:scale(.3)}100%{transform:none}}
 .c.ouch .h g,.c.nudge .h g{animation:shake .4s}@keyframes shake{20%,60%{transform:translateX(-7px) rotate(-5deg)}40%,80%{transform:translateX(7px) rotate(5deg)}}
 .won .h g{animation:hop .55s ease-in-out infinite alternate}@keyframes hop{to{transform:translateY(-9px) scale(1.04,.97)}}
-.won .x{opacity:0!important}.won .c .m{opacity:.55}.won .c .r{filter:none!important}.won .c.hog .m{opacity:0}
+.rest{display:flex;align-items:center;gap:10px;text-align:left;background:var(--card);border-radius:16px;padding:8px 12px;line-height:1.25}#win .rest{font-size:15px;margin:0 0 10px}.rest svg{width:54px;height:54px;flex:none}.c .ap{pointer-events:none}.won .x{opacity:0!important}.won .c .m{opacity:.55}.won .c .r{filter:none!important}.won .c.hog .m{opacity:0}
 .hl{fill:none;stroke-width:9;pointer-events:none;opacity:0}.c.cause .hl{opacity:1;stroke:#fff}.c.bad .hl{opacity:1;stroke:#b4002f;stroke-width:12;animation:ring 1.1s infinite}.c.good .hl{opacity:1;stroke:#17351f;stroke-width:12;animation:ring 1.1s infinite}@keyframes ring{50%{opacity:.45}}
 .dim .c:not(.cause):not(.bad):not(.good) .r{filter:brightness(.72)}
 .cur .r{stroke:#17351f;stroke-width:6}
@@ -181,7 +182,7 @@ svg[viewBox^="-10"]{overflow:visible}
 dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);padding:20px 18px;width:min(92vw,460px);max-height:88vh;overflow:auto}dialog::backdrop{background:rgba(10,35,20,.6)}
 dialog h2{margin-bottom:12px}dialog .btn.go{width:100%;margin-top:16px;position:sticky;bottom:0;z-index:1;box-shadow:0 5px 0 var(--berry2),0 0 0 14px var(--card),0 18px 0 14px var(--card)}dialog claude-share{display:block;margin-top:12px}
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rules svg{width:min(100%,17vh);min-width:96px;border-radius:12px;background:#5b3a1e;padding:3px}.rules p{font-size:15px;line-height:1.25;margin-top:5px}
-.rules .apr{grid-column:1/-1;display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:16px;padding:10px}.rules .apr svg{flex:none;width:min(42%,19vh)}.apr p{margin:0}
+.rules .apr{grid-column:1/-1;display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:16px;padding:10px}.rules .apr svg{flex:none;width:min(42%,19vh)}.rules .apr p{margin:0}.rules .only{grid-column:1/-1;font-size:16px;line-height:1.35}
 .how{margin-top:14px;font-size:16px;line-height:1.35}
 .sw{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;text-align:left;padding:8px 0;line-height:1.25}.sw small{display:block;font-size:14px;color:var(--soft)}
 .sw i{flex:none;width:54px;height:32px;border-radius:20px;background:#8a9c86;position:relative}.sw i::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;left:4px;top:4px;transition:left .15s}.sw[aria-checked=true] i{background:var(--berry)}.sw[aria-checked=true] i::after{left:26px}
@@ -206,7 +207,7 @@ dialog h2{margin-bottom:12px}dialog .btn.go{width:100%;margin-top:16px;position:
 <dialog id="dQuiz" aria-label="Bagoly-próba"><div class="qtop"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#owl"/></svg><div><h2>Bagoly-próba</h2><p>Három jó válasz, és elmondom a megoldást!</p><div id="qstars" aria-hidden="true"></div></div></div><div id="qbox"></div><button class="close quit">Inkább kitalálom magam</button></dialog>
 <dialog id="dDeed" aria-label="Jótett"><div id="jask"><h2>Becsületszó?</h2><p><b id="jq"></b><br>Tényleg megcsináltad? A süni hisz neked.</p><button class="btn go" id="jyes">Becsületszó, megcsináltam!</button><button class="close quit">Még nem</button></div><div id="jend" hidden><h2>Szép volt!</h2><p id="jbye"></p><button id="jgift" hidden></button><button class="btn go" id="jok">Rendben</button></div></dialog>
 <dialog id="dGate" aria-label="Felnőtt kérdés"><h2>Felnőtt kérdés</h2><p class="note">Ezt a beállítást egy felnőtt módosíthatja.</p><p id="gq"></p><form class="add" id="gform"><input id="gin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Válasz"><button class="btn" id="gok">Rendben</button></form><p id="gmsg" aria-live="polite"></p><button class="close quit">Mégse</button></dialog>
-<dialog id="dSet" aria-label="Beállítások"><h2>Beállítások</h2><div id="slist"></div><button class="btn" id="share">Elküldöm valakinek</button><p class="tip" id="inst">Legyen ikonja a telefonodon! iPhone-on Safariban: Megosztás, majd Főképernyőhöz adás. Androidon Chrome-ban: menü, majd Alkalmazás telepítése.</p><p class="tip">A haladás ezen a telefonon marad, a játék semmit nem küld el. Verzió: 1.6.0</p><button class="btn" id="upd">Frissítés keresése</button><button class="btn go close">Kész</button></dialog>
+<dialog id="dSet" aria-label="Beállítások"><h2>Beállítások</h2><div id="slist"></div><button class="btn" id="share">Elküldöm valakinek</button><p class="tip" id="inst">Legyen ikonja a telefonodon! iPhone-on Safariban: Megosztás, majd Főképernyőhöz adás. Androidon Chrome-ban: menü, majd Alkalmazás telepítése.</p><p class="tip">A haladás ezen a telefonon marad, a játék semmit nem küld el. Verzió: 1.7.0</p><button class="btn" id="upd">Frissítés keresése</button><button class="btn go close">Kész</button></dialog>
 <dialog id="dWho" aria-label="Ki játszik?"><h2>Ki játszik?</h2><p class="note">Mindenkinek külön mentése van. A régi akkor is megmarad, ha valaki elölről kezdi.</p><div id="plist"></div><p id="addT"></p><form class="add" id="addF"><input id="addN" maxlength="14" placeholder="Név" autocomplete="off" aria-label="Név"><button class="btn" id="addB">Hozzáadom</button></form><button class="btn go close">Kész</button></dialog>
 
 <script src="engine.js"></script>
@@ -221,7 +222,7 @@ dialog h2{margin-bottom:12px}dialog .btn.go{width:100%;margin-top:16px;position:
   if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) document.getElementById('inst').hidden = true;
   /* Frissítés: megnyitáskor és visszatéréskor összeveti a verziót az élővel. Ha a szokásos út elakad (iPhone-on előfordul), kiüríti a tárat és újratölt.
      Csak a kezdőlapon tölt újra, a mentésekhez nem nyúl. */
-  const V = '1.6.0', SW = navigator.serviceWorker, had = !!SW?.controller, T = 'sundoku-upd'; let ready = false, stuck = false, last = 0;
+  const V = '1.7.0', SW = navigator.serviceWorker, had = !!SW?.controller, T = 'sundoku-upd'; let ready = false, stuck = false, last = 0;
   const calm = () => document.querySelector('.view.on')?.id === 'home' && !document.querySelector('dialog[open]');
   const purge = async () => {
     stuck = false; try { localStorage.setItem(T, Date.now()); } catch {}
