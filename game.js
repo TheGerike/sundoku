@@ -82,6 +82,7 @@ const WEAR = [
   ['varazslo', 'h', 'Varázsló\u00adsüveg', 55, '<path d="M24 32L52-6 76 32q-26 8-52 0Z" fill="#4b2fa8"/><ellipse cx="50" cy="32" rx="40" ry="7" fill="#37207f"/><path d="M46 14l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5ZM60 20l1.500 3 3 .5-2 2 .5 3-3-1.500-3 1.500.5-3-2-2 3-.5Z" fill="#ffd23f"/>'],
   ['kaloz', 'h', 'Kalózkalap', 60, '<path d="M8 32C14 26 20 6 50 6s36 20 42 26q-42 12-84 0Z" fill="#22222c"/><path d="M10 32q40 11 80 0" stroke="#ffc928" stroke-width="3" fill="none"/><circle cx="50" cy="19" r="7" fill="#fff"/><rect x="46" y="23" width="8" height="6" rx="2" fill="#fff"/><circle cx="47.500" cy="19" r="1.800"/><circle cx="52.500" cy="19" r="1.800"/>'],
   ['bukosisak', 'h', 'Bukósisak', 65, '<path d="M13 54C10 14 32 5 50 5s40 9 37 49l-10 2C78 40 66 36 50 36S22 40 23 56Z" fill="#e4491b"/><path d="M43 5.500h14L56 36H44Z" fill="#fff"/><path d="M22 47q28-20 56 0" fill="none" stroke="#1c2a33" stroke-width="5"/>']];
+const QEVERY = 20;   // ennyi jó kvízválaszonként is jár egy ruha
 const EVERY = 5;   // ennyi megoldott kertenként jár egy véletlen ruha
 const COLORS = [['#a86f42', '#6d4123', 'Barna'], ['#d9a441', '#9a6414', 'Mézszínű'], ['#a9b0b8', '#626b75', 'Ezüst'], ['#f08cb4', '#b23f72', 'Rózsaszín'], ['#a184dd', '#5f3fa6', 'Lila'], ['#5c3a2a', '#321c12', 'Csoki'], ['#f2ede4', '#b9ad9c', 'Hófehér'], ['#f0803c', '#a8430f', 'Narancs'], ['#7fd6b4', '#2c8a67', 'Menta'], ['#d8435a', '#7c1226', 'Cseresznye'], ['#ff8a5c', '#7b2fd0', 'Naplemente'], ['', '', 'Szivárvány']];
 const sym = (id, s) => `<symbol id="${id}" viewBox="0 0 100 100" overflow="visible">${s}</symbol>`;
@@ -102,7 +103,7 @@ const openD = id => { const d = $(id); d.tabIndex = -1; d.showModal(); d.focus({
 
 /* ---------- Mentés ---------- */
 const KEY = 'sundoku-v1', WIP = 'sundoku-wip-v1';
-const newP = (id, name) => ({ id, name, t: 0, hat: 1, w: null, own: [], col: 0, auto: 1, warn: 0, done: {}, end: {}, seen: 0, quiz: 1, lvl: 1 });
+const newP = (id, name) => ({ id, name, t: 0, hat: 1, w: null, own: [], col: 0, auto: 1, warn: 0, done: {}, end: {}, seen: 0, quiz: 1, lvl: 1, qz: 0 });
 let S = { players: [newP('p1', '1. játékos')], gone: {} }, D = { cur: 'p1', sound: 1, wip: {} };
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -117,7 +118,7 @@ function merge(a, b) {
     if (!raw || gone[raw.id]) continue;
     const p = { ...newP(raw.id, raw.name), ...raw, own: Array.isArray(raw.own) ? raw.own : legacy(raw) }, q = out.get(p.id);
     if (!q) { out.set(p.id, p); continue; }
-    const m = { ...(p.t > q.t ? p : q), done: { ...q.done }, end: { ...q.end }, seen: Math.max(p.seen, q.seen), own: [...new Set([...q.own, ...p.own])].sort() };
+    const m = { ...(p.t > q.t ? p : q), done: { ...q.done }, end: { ...q.end }, seen: Math.max(p.seen, q.seen), qz: Math.max(p.qz, q.qz), own: [...new Set([...q.own, ...p.own])].sort() };
     for (const [k, v] of Object.entries(p.done)) { const w = m.done[k]; m.done[k] = w ? { t: Math.min(w.t, v.t), g: Math.max(w.g, v.g) } : v; }
     for (const [k, v] of Object.entries(p.end)) m.end[k] = Math.max(m.end[k] || 0, v);
     out.set(p.id, m);
@@ -214,7 +215,7 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden) retu
 for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, () => { if (D.sound && engine() === 'web') wake(); }, true);
 const sfx = Object.fromEntries(['mark', 'off', 'tap', 'crunch', 'bad', 'help', 'win'].map(k => [k, () => sound(k)])); sfx.hog = k => sound('hog' + (k % 9));
 // minden gombnyomás ad egy kis hangot; ahol külön hang szól, ott nem
-document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#tools,#win,#dwear,#plist,#slist') && b.id !== 'snd' && b.id !== 'drnd') sfx.tap(); });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#tools,#win,#dwear,#plist,#slist,.qopts,.gift') && b.id !== 'snd' && b.id !== 'drnd') sfx.tap(); });
 
 /* ---------- Pályák ---------- */
 const WORLDS = [['Tanulókert', 'Pici kertek, itt minden kiderül.'], ['Virágoskert', '6 süni, bemelegítés az agynak.'], ['Gyümölcsös', '7 süni, itt már figyelni kell.'], ['Erdőszél', '8 süni, igazi fejtörők.'], ['Varázserdő', '9 süni, a legravaszabb kertek.'], ['Almáskert', 'Új szabály: minden alma mellett ül egy süni.']];
@@ -236,10 +237,10 @@ const wipKey = id => me().id + '|' + id;
 /* ---------- Nézetek ---------- */
 let view = 'home', G = null;
 const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-document.querySelectorAll('.back').forEach(b => { b.innerHTML = BACK; b.onclick = () => { if (view === 'game') { tick(); save(); show(G.from); } else if (view === 'dress' && dressFrom === 'game' && G) { show('game'); G.t0 = Date.now(); redress(); fit(); } else show('home'); }; });
+document.querySelectorAll('.back').forEach(b => { b.innerHTML = BACK; b.onclick = () => { if (view === 'game') { tick(); save(); show(G.from); } else if (view === 'dress' && dressFrom === 'quiz') show('quiz'); else if (view === 'dress' && dressFrom === 'game' && G) { show('game'); G.t0 = Date.now(); redress(); fit(); } else show('home'); }; });
 function show(v) {
   document.querySelectorAll('.petal').forEach(e => e.remove());
-  view = v; document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
+  clearTimeout(qTimer); view = v; document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
   if (v === 'home') { home(); $('home').scrollTop = 0; } if (v === 'worlds') worlds(); if (v === 'endless') endless(); if (v === 'dress') dress();
 }
 function home() {
@@ -256,6 +257,7 @@ function home() {
   <g class="night">${[[60, 190], [120, 170], [290, 180], [350, 170], [250, 270]].map(([x, y]) => `<circle class="glow" cx="${x}" cy="${y}" r="3" fill="#e8ff7a"/>`).join('')}</g>`;
   const nx = nextWorld(p); $('cont').dataset.id = nx || 'e';
   { const g = giftIn(p); $('dhint').textContent = g ? `Ajándék: ${g} kert` : 'Minden ruha megvan'; }
+  $('khint').textContent = qLeftText(p);
   $('cont').innerHTML = nx ? `${total(p) ? 'Folytatás' : 'Kezdjük!'}<small>${S.players.length > 1 ? esc(p.name) + ': ' : ''}${level(nx).name}</small>` : 'Végtelen kert<small>Mind a 100 kert kész!</small>';
   for (const [k, n, s] of [['dk', 'Kis kert', '6 süni'], ['dh', 'Nagy kert', '8 süni']]) { const d = p.done[k + '-' + today()]; $(k).innerHTML = n + '<small>' + (d ? 'Kész, ' + clock(d.t) : s) + '</small>'; }
 }
@@ -270,6 +272,16 @@ function endless() { const p = me(); $('ehog').innerHTML = hogSvg(p, 'joy'); $('
 $('elist').onclick = e => { const b = e.target.closest('[data-k]'); if (b) play('e' + b.dataset.k + '-' + (me().end[b.dataset.k] || 0), 'endless'); };
 const has = (p, w) => !w[3] || p.own.includes(w[0]);
 const missing = p => WEAR.filter(w => !has(p, w));
+const grant = p => { const l = missing(p), g = l[Math.floor(Math.random() * l.length)]; if (g) { p.own = [...p.own, g[0]].sort(); save(); } return g; };
+// ajándékdoboz: kibontás → felvétel → öltöztető
+function giftBox(btn, p, gift, from) {
+  let stage = 0; btn.className = 'gift'; btn.innerHTML = '<svg viewBox="0 0 100 100" class="wob"><use href="#box"/></svg><span>Ajándékod jött!<br>Bontsd ki!</span>';
+  btn.onclick = () => {
+    if (stage === 0) { stage = 1; sound('win'); btn.innerHTML = hogSvg({ ...p, w: { ...outfit(p), [gift[1]]: gift[0] } }, 'joy') + `<span>Új ruhád: ${gift[2]}<br>Felveszem!</span>`; }
+    else if (stage === 1) { stage = 2; p.w = { ...outfit(p), [gift[1]]: gift[0] }; p.t = Date.now(); save(); sfx.hog(5); if (from === 'game') redress(); btn.querySelector('span').innerHTML = 'Jól áll neki!<br>Öltöztetem tovább'; }
+    else openDress(from, gift[1]);
+  };
+}
 const giftIn = p => missing(p).length ? EVERY - total(p) % EVERY : 0;
 const dots = n => `<span class="dots" aria-hidden="true">${Array.from({ length: EVERY }, (_, i) => `<svg viewBox="0 0 100 100" class="${i < n ? 'in' : ''}"><use href="#flg"/></svg>`).join('')}<svg viewBox="0 0 100 100" class="${n >= EVERY ? 'in' : ''} box"><use href="#box"/></svg></span>`;
 let tab = 'h', dressFrom = 'home';
@@ -466,28 +478,58 @@ function askHelp() {
 const FLOWER = ['Eper', 'Napraforgó', 'Nefelejcs', 'Levendula', 'Menta', 'Tök', 'Margaréta', 'Mályva', 'Káposzta'];
 const qdraw = { names: FLOWER, motif: i => `<svg viewBox="8 8 84 84" class="qm" style="background:${BEDS[i][1]}"><use href="#m${i}" width="100" height="100"/></svg>`, hog: w => hog({ col: me().col, w: w || outfit(me()) }) };
 let Q = null, qTimer = 0;
+/* Egy kérdés megjelenítése egy dobozban. answered(jó-e) adja a visszajelzést és a gomb feliratát, next(jó-e) lép tovább. */
+function askIn(box, kind, answered, next) {
+  clearTimeout(qTimer); const q = Q = Quiz.make(kind, me().lvl, qdraw); D.qseen = Quiz.seen.slice(); put(WIP, D); let lock = false;
+  const draw = (t, pic, opts) => { box.innerHTML = `<p class="qq"></p><div class="qpic">${pic || ''}</div><div class="qopts ${opts.length === 3 ? 'three' : ''}">${opts.map((o, i) => `<button data-o="${i}">${o}</button>`).join('')}</div><p class="qmsg" aria-live="polite"></p><button class="btn go qnext" hidden></button>`; box.querySelector('.qq').textContent = t; };
+  const face = () => {
+    draw(q.q, q.pic, q.opts); const opts = box.querySelector('.qopts'), nx = box.querySelector('.qnext');
+    opts.onclick = e => {
+      const b = e.target.closest('[data-o]'); if (!b || lock) return; lock = true; const good = +b.dataset.o === q.ok;
+      opts.querySelectorAll('button').forEach((x, i) => x.classList.add(i === q.ok ? 'yes' : x === b ? 'nope' : 'rest'));
+      if (!good) sfx.bad(); const [msg, label] = answered(good); box.querySelector('.qmsg').textContent = msg + ' ' + q.why; nx.textContent = label; nx.onclick = () => next(good);
+      // rossz válasznál előbb legyen idő elolvasni a magyarázatot
+      qTimer = setTimeout(() => { nx.hidden = false; nx.scrollIntoView({ block: 'nearest' }); }, good ? 250 : 1800);
+    };
+  };
+  if (q.peek) { draw(q.peek.q, q.peek.pic, []); qTimer = setTimeout(face, q.peek.ms); } else face();
+}
 function openQuiz() { G.q = G.q || { good: 0, kinds: Quiz.mix(Quiz.KINDS) }; openD('dQuiz'); ask(); }
+const stars = () => { $('qstars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 100 100" class="${i < G.q.good ? 'in' : ''}"><use href="#flg"/></svg>`).join(''); };
 function ask() {
-  clearTimeout(qTimer); Q = Quiz.make(G.q.kinds[G.q.good], me().lvl, qdraw); Q.lock = false;
-  if (Q.peek) { view1(Q.peek.q, Q.peek.pic, ''); $('qopts').innerHTML = ''; qTimer = setTimeout(() => { if ($('dQuiz').open) face(); }, Q.peek.ms); } else face();
+  stars(); $('dQuiz').scrollTop = 0;
+  askIn($('qbox'), G.q.kinds[G.q.good], good => {
+    if (good) { G.q.good++; sound('hog' + (2 + G.q.good * 2)); } stars(); const done = G.q.good === 3;
+    return good ? done ? ['Huhú, mindhárom megvan!', 'Kérem a segítséget!'] : ['Huhú, ez az!', 'Jöhet a következő'] : ['Majdnem!', 'Kérek másikat'];
+  }, () => { if (G.q.good < 3) return ask(); G.q = null; $('dQuiz').close(); G.helped++; sfx.help(); showHint(false); });
 }
-function view1(t, pic, msg) {
-  $('qstars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 100 100" class="${i < G.q.good ? 'in' : ''}"><use href="#flg"/></svg>`).join('');
-  $('qq').textContent = t; $('qpic').innerHTML = pic || ''; $('qmsg').textContent = msg; $('qnext').hidden = true; $('dQuiz').scrollTop = 0;
-}
-function face() { view1(Q.q, Q.pic, ''); $('qopts').innerHTML = Q.opts.map((o, i) => `<button data-o="${i}">${o}</button>`).join(''); $('qopts').className = Q.opts.length === 3 ? 'three' : ''; }
-$('qopts').onclick = e => {
-  const b = e.target.closest('[data-o]'); if (!b || Q.lock) return; Q.lock = true; const good = +b.dataset.o === Q.ok;
-  $('qopts').querySelectorAll('button').forEach((x, i) => x.classList.add(i === Q.ok ? 'yes' : x === b ? 'nope' : 'rest'));
-  if (good) { G.q.good++; sound('hog' + (2 + G.q.good * 2)); } else sfx.bad();
-  $('qstars').querySelectorAll('svg').forEach((x, i) => x.classList.toggle('in', i < G.q.good));
-  const done = G.q.good === 3; $('qmsg').textContent = (good ? done ? 'Huhú, mindhárom megvan! ' : 'Huhú, ez az! ' : 'Majdnem! ') + Q.why;
-  $('qnext').textContent = done ? 'Kérem a segítséget!' : good ? 'Jöhet a következő' : 'Kérek másikat';
-  // rossz válasznál előbb legyen idő elolvasni a magyarázatot
-  qTimer = setTimeout(() => { $('qnext').hidden = false; $('qnext').scrollIntoView({ block: 'nearest' }); }, good ? 250 : 1800);
-};
-$('qnext').onclick = () => { if (G.q.good < 3) return ask(); G.q = null; $('dQuiz').close(); G.helped++; sfx.help(); showHint(false); };
 $('dQuiz').addEventListener('close', () => clearTimeout(qTimer));
+/* --- Bagoly-kvíz a kezdőlapról: tízkérdéses körök, választható témával; minden 20. jó válasz ruhát ér --- */
+const TOPICS = [['', 'Vegyes'], ['a', 'Állatok'], ['t', 'Természet és űr'], ['m', 'Mesék és könyvek'], ['z', 'Zene'], ['o', 'Ország és világ'], ['szam', 'Számolás'], ['logika', 'Logika']], ROUND = 10;
+let K = null;
+const qLeft = p => missing(p).length ? QEVERY - p.qz % QEVERY : 0;
+const qLeftText = p => { const l = qLeft(p); return l ? `Ajándék ${l} jó válasz múlva!` : 'Minden ruha a tiéd!'; };
+function quizHome() {   // témaválasztó
+  clearTimeout(qTimer); K = null; const p = me();
+  $('kbar').hidden = true; $('kbox').innerHTML = `<div class="ktop"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#owl"/></svg><p><b>Miről kérdezzek?</b><br>${p.qz ? `Eddig ${p.qz} jó válaszod van. ` : ''}${qLeftText(p)}</p></div><div class="ktopics">${TOPICS.map(([k, n], i) => `<button class="btn ${i ? '' : 'go'}" data-t="${k}">${n}</button>`).join('')}</div>`;
+  $('kbox').querySelector('.ktopics').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { K = { t: b.dataset.t, n: 0, good: 0, gift: null }; quizAsk(); } };
+}
+function quizBar() { $('kbar').hidden = false; $('kbar').innerHTML = `<span>${Math.min(K.n + 1, ROUND)}. kérdés a ${ROUND}-ből</span><span>${K.good} jó</span><i><b style="width:${K.n / ROUND * 100}%"></b></i>`; }
+function quizAsk() {
+  quizBar(); $('quiz').scrollTop = 0; const x = Math.random(), kind = K.t || (x < .6 ? 'tudas' : x < .8 ? 'szam' : 'logika');
+  askIn($('kbox'), kind, good => {
+    K.n++; const p = me(); if (good) { K.good++; p.qz++; sound('hog' + (K.good % 9)); if (p.qz % QEVERY === 0) K.gift = grant(p); save(); } quizBar(); $('kbar').firstChild.textContent = `${K.n}. kérdés a ${ROUND}-ből`;
+    return [good ? pickOf(['Huhú, ez az!', 'Pontosan!', 'Nagyon ügyes!', 'Így van!']) : 'Majdnem!', K.gift ? 'Ajándékod jött!' : K.n < ROUND ? 'Következő kérdés' : 'Lássuk az eredményt!'];
+  }, () => K.gift || K.n >= ROUND ? quizBreak() : quizAsk());
+}
+const pickOf = a => a[Math.floor(Math.random() * a.length)];
+function quizBreak() {   // ajándék vagy a kör vége
+  const p = me(), end = K.n >= ROUND, g = K.gift; K.gift = null; if (end && !g) sfx.win(); $('kbar').hidden = end;
+  $('kbox').innerHTML = `<div class="kend"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#owl"/></svg><h2>${end ? `${K.good} jó válasz a ${ROUND}-ből!` : `Megvan a ${p.qz}. jó válasz!`}</h2><p>${end ? (K.good === ROUND ? 'Hibátlan! Bölcs vagy, mint egy bagoly.' : K.good >= 7 ? 'Huhú, ez nagyon szép!' : K.good >= 4 ? 'Szép munka, legközelebb még több lesz.' : 'Minden kérdésből tanultál valamit. Próbáld újra!') + ' ' + qLeftText(p) : ''}</p>${g ? '<button id="kgift"></button>' : ''}<button class="btn go" id="kgo">${end ? 'Új kör' : 'Folytatom a kvízt'}</button>${end ? '<button class="btn" id="ktop">Más témát kérek</button>' : ''}</div>`;
+  if (g) giftBox($('kgift'), p, g, 'quiz');
+  $('kgo').onclick = () => { if (end) K = { t: K.t, n: 0, good: 0, gift: null }; quizAsk(); }; if (end) $('ktop').onclick = quizHome;
+}
+$('toQuiz').onclick = () => { show('quiz'); quizHome(); };
 $('hint').onclick = askHelp;
 $('undo').onclick = () => { if (G.won || !G.undo.length) return sfx.off(); G.st = [...G.undo.pop()].map(Number); sfx.off(); after(); if (!G.hint && !G.alert) say('Visszaléptünk egyet.'); };
 $('again').onclick = () => { if (G.won || !G.st.some(Boolean)) return; snap(); G.st.fill(0); sfx.off(); after(); if (!coach()) say('Tiszta lappal! Ha meggondoltad magad, a Vissza gomb mindent visszahoz.'); };
@@ -497,22 +539,17 @@ function win() {
   if (a[0] === 'e') p.end[a[1]] = Math.max(p.end[a[1]] || 0, +G.id.slice(3) + 1);
   else { const o = p.done[G.id]; p.done[G.id] = o ? { t: Math.min(o.t, t), g: Math.max(o.g, g) } : { t, g }; }
   delete D.wip[wipKey(G.id)]; save(); B.classList.add('won'); paint(); sfx.win();
-  const now = total(p), pool = Math.floor(now / EVERY) > Math.floor(before / EVERY) ? missing(p) : [], gift = pool[Math.floor(Math.random() * pool.length)];
-  if (gift) { p.own = [...p.own, gift[0]].sort(); save(); }
+  const now = total(p), gift = Math.floor(now / EVERY) > Math.floor(before / EVERY) ? grant(p) : null;
   const left = giftIn(p);
   let next = null, lab = 'Következő kert';
   if (a[0] === 'w') { const k = `w${G.L.w}-${G.L.i + 1}`; next = WORLD_LEVELS[G.L.w][G.L.i + 1] ? k : G.L.w < 4 ? `w${G.L.w + 1}-0` : null; if (next && next[1] !== G.id[1]) lab = 'Irány: ' + WORLDS[+next[1]][0]; }
   else if (a[0] === 'e') next = 'e' + a[1] + '-' + (p.end[a[1]]);
   else { const o = (a === 'dk' ? 'dh' : 'dk') + G.id.slice(2); if (!p.done[o]) { next = o; lab = a === 'dk' ? 'Jöhet a nagy kert' : 'Jöhet a kis kert'; } }
   const cheer = ['Mindenki hazatalált!', 'Ez az, remek munka!', 'Boldog az egész kert!', 'Ezt jól kigondoltad!'][now % 4];
-  $('win').innerHTML = `<h2>${cheer}</h2><p>Idő: ${clock(t)}${g ? '. Segítség nélkül, jár az aranyvirág!' : ''}</p>${gift ? `<button id="gift"><svg viewBox="0 0 100 100" class="wob"><use href="#box"/></svg><span>Ajándékod jött!<br>Bontsd ki!</span></button>` : left ? `<p class="prog">${dots(EVERY - left)}<span>${left === 1 ? 'Már csak egy kert az ajándékig!' : `Még ${left} kert az ajándékig`}</span></p>` : ''}<div class="row"><button class="btn" id="wBack">Vissza</button>${next ? `<button class="btn go" id="wNext">${lab}</button>` : '<button class="btn go" id="wHome">Kezdőlap</button>'}</div>`;
+  $('win').innerHTML = `<h2>${cheer}</h2><p>Idő: ${clock(t)}${g ? '. Segítség nélkül, jár az aranyvirág!' : ''}</p>${gift ? '<button id="gift"></button>' : left ? `<p class="prog">${dots(EVERY - left)}<span>${left === 1 ? 'Már csak egy kert az ajándékig!' : `Még ${left} kert az ajándékig`}</span></p>` : ''}<div class="row"><button class="btn" id="wBack">Vissza</button>${next ? `<button class="btn go" id="wNext">${lab}</button>` : '<button class="btn go" id="wHome">Kezdőlap</button>'}</div>`;
   $('play').hidden = true; $('win').hidden = false;
   $('wBack').onclick = () => show(G.from); if (next) $('wNext').onclick = () => play(next, G.from); else $('wHome').onclick = () => show('home');
-  let stage = 0; if (gift) $('gift').onclick = () => {
-    if (stage === 0) { stage = 1; sound('win'); $('gift').innerHTML = hogSvg({ ...p, w: { ...outfit(p), [gift[1]]: gift[0] } }, 'joy') + `<span>Új ruhád: ${gift[2]}<br>Felveszem!</span>`; }
-    else if (stage === 1) { stage = 2; p.w = { ...outfit(p), [gift[1]]: gift[0] }; p.t = Date.now(); save(); sfx.hog(5); redress(); $('gift').querySelector('span').innerHTML = 'Jól áll neki!<br>Öltöztetem tovább'; }
-    else openDress('game', gift[1]);
-  };
+  if (gift) giftBox($('gift'), p, gift, 'game');
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) for (let i = 0; i < 16; i++) { const d = document.createElement('div'); d.className = 'petal'; d.style.left = (i * 6.1 + 1) + 'vw'; d.style.animationDelay = (i * 7 % 16) * .09 + 's'; d.innerHTML = `<svg viewBox="0 0 100 100"><use href="#${i % 3 ? 'fl' : 'flg'}"/></svg>`; document.body.append(d); setTimeout(() => d.remove(), 5200); }
 }
 
@@ -571,7 +608,7 @@ document.addEventListener('visibilitychange', () => { if (!G || G.won) return; i
 
 /* ---------- Indulás ---------- */
 function start(d) {
-  const s = get(KEY), w = get(WIP); if (okSave(s)) S = merge(s, { players: [], gone: {} }); if (w) D = { ...D, ...w, wip: w.wip || {} };
+  const s = get(KEY), w = get(WIP); if (Array.isArray(w?.qseen)) Quiz.seen.push(...w.qseen); if (okSave(s)) S = merge(s, { players: [], gone: {} }); if (w) D = { ...D, ...w, wip: w.wip || {} };
   if (okSave(d?.S)) { S = merge(S, d.S); if (d.D) D = d.D; }
   sndIcon(); show('home'); if (d?.id) { try { play(d.id, d.from || 'home'); } catch { show('home'); } }
   sync();
@@ -579,5 +616,5 @@ function start(d) {
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => { if (G && view === 'game') keep(); return { S, D, id: view === 'game' && !G.won ? G.id : null, from: G?.from || 'home' }; });
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
-window.__sun = { get G() { return G; }, get Q() { return Q; }, nudgeHint, get audio() { return { AC, OUT, bank, wav, TUNES }; }, level, play, show, findHint };
+window.__sun = { get G() { return G; }, get Q() { return Q; }, nudgeHint, get K() { return K; }, get audio() { return { AC, OUT, bank, wav, TUNES }; }, level, play, show, findHint };
 }

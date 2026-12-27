@@ -61,7 +61,7 @@ svg{display:block}[hidden]{display:none!important}
 .daily p{font-size:15px;color:var(--soft);line-height:1.25}.daily h3{font-size:19px;line-height:1.2}
 .daily div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .daily .btn{background:var(--sun);color:#3a2a00;box-shadow:0 4px 0 #c99a10;flex-direction:column;gap:0;line-height:1.15}.daily .btn small{font-weight:500;font-size:14px}
-#toApple span,#toDress span{line-height:1.1;text-align:left}#toApple small,#toDress small{display:block;font-weight:500;font-size:14px}
+#toApple span,#toDress span,#toQuiz span{line-height:1.1;text-align:left}#toApple small,#toDress small,#toQuiz small{display:block;font-weight:500;font-size:14px}
 #menu .btn svg{width:34px;height:34px;flex:none}
 .sway{cursor:pointer;animation:sway 4s ease-in-out infinite;transform-origin:50px 90px}@keyframes sway{50%{transform:rotate(3deg)}}
 .glow{animation:glow 3s ease-in-out infinite}.glow:nth-child(2n){animation-delay:1.3s}@keyframes glow{50%{opacity:.15}}
@@ -78,6 +78,7 @@ svg{display:block}[hidden]{display:none!important}
  <div class="wrap" id="menu">
   <button class="btn go wide" id="cont"></button>
   <section class="daily wide"><h3>Mai kert</h3><p>Ma mindenki ugyanezt kapja. Ki lesz ügyesebb?</p><div><button class="btn" id="dk"></button><button class="btn" id="dh"></button></div></section>
+  <button class="btn wide" id="toQuiz"><svg viewBox="0 0 100 100"><use href="#owl"/></svg><span>Bagoly-kvíz<small id="khint"></small></span></button>
   <button class="btn" id="toWorlds"><svg viewBox="0 0 100 100"><use href="#m2"/></svg>Kertek</button>
   <button class="btn" id="toDress"><svg viewBox="16 -4 68 48"><use href="#a-eper" width="100" height="100"/></svg><span>Öltöztető<small id="dhint"></small></span></button>
   <button class="btn" id="toApple"><svg viewBox="0 0 100 100"><use href="#ap"/></svg><span>Almáskert<small>Új szabály!</small></span></button>
@@ -116,6 +117,15 @@ svg[viewBox^="-10"]{overflow:visible}
 .wear button svg{width:74px;height:70px}.wear button[aria-pressed=true]{border-color:var(--berry)}.wear .no svg{opacity:.45;filter:grayscale(1)}.wear small{font-weight:500;font-size:13px}
 #drnd{background:var(--sun);color:#3a2a00;border-radius:22px;padding:0 14px;font-weight:700;font-size:15px}
 </style>
+<style>
+#quiz .wrap{padding-bottom:26px}#kbox{background:var(--card);border-radius:24px;padding:16px;margin-top:8px}#kbox .btn.go{width:100%;margin-top:8px}
+#toQuiz svg{width:46px!important;height:46px!important}.ktop{display:flex;gap:12px;align-items:center;line-height:1.3}.ktop svg{width:92px;height:92px;flex:none}.ktop b{font-size:21px}
+.ktopics{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:14px}.ktopics .btn{background:var(--bg);padding:6px 8px;line-height:1.15}.ktopics .btn.go{background:var(--berry);grid-column:1/-1;margin-top:0!important}
+#kbar{display:grid;grid-template-columns:1fr auto;gap:4px 10px;font-weight:700;font-size:16px}#kbar i{grid-column:1/-1;height:10px;border-radius:6px;background:var(--card);overflow:hidden}#kbar i b{display:block;height:100%;background:var(--sun);transition:width .3s}
+.kend{text-align:center;display:grid;gap:10px;justify-items:center}.kend>svg{width:120px;height:120px}.kend .btn{width:100%}.kend #ktop{background:var(--bg)}.kend .gift{margin:4px 0}
+</style>
+<section id="quiz" class="view"><div class="bar wrap"><button class="ico back" aria-label="Vissza"></button><h2>Bagoly-kvíz</h2></div><div class="wrap"><div id="kbar" hidden></div><div id="kbox"></div></div></section>
+
 <section id="dress" class="view"><div id="dtop"><div class="bar wrap"><button class="ico back" aria-label="Vissza"></button><h2>Öltöztető</h2><button id="drnd">Meglepetés!</button></div><div id="dbig"></div><p id="dnext" class="wrap" aria-live="polite"></p><div id="dtabs"></div></div><div id="dscroll"><div class="wrap wear" id="dwear"></div></div></section>
 
 <style>
@@ -130,8 +140,8 @@ svg[viewBox^="-10"]{overflow:visible}
 #doit{grid-column:1/-1}
 #tools{display:grid;grid-template-columns:1fr 1.5fr 1fr;gap:10px;margin-top:8px}#tools .btn{padding:6px 8px}#tools svg{width:24px;height:24px;flex:none}
 #win{text-align:center;padding-top:2px}#win h2{font-size:26px}#win p{font-size:16px;margin:2px 0 8px}
-#gift .wob{animation:shake .7s infinite}.prog{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.dots{display:flex;gap:2px}.dots svg{width:22px;height:22px;opacity:.28;filter:grayscale(1)}.dots svg.in{opacity:1;filter:none}.dots .box{width:28px;height:28px;margin:-4px 0 0 4px;opacity:.75;filter:none}
-#win .row{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}#gift{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--sun);color:#3a2a00;border-radius:16px;padding:4px 12px;margin-bottom:10px;font-weight:700;width:100%}#gift svg{width:52px;height:52px}
+.gift .wob{animation:shake .7s infinite}.prog{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.dots{display:flex;gap:2px}.dots svg{width:22px;height:22px;opacity:.28;filter:grayscale(1)}.dots svg.in{opacity:1;filter:none}.dots .box{width:28px;height:28px;margin:-4px 0 0 4px;opacity:.75;filter:none}
+#win .row{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}.gift{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--sun);color:#3a2a00;border-radius:16px;padding:4px 12px;margin-bottom:10px;font-weight:700;width:100%}.gift svg{width:52px;height:52px}
 .c .r{transition:filter .15s}.c .m{opacity:.42;transition:opacity .15s}.c .x{opacity:0}.c.auto .x,.c.mark .x{opacity:1}.c.auto .m,.c.mark .m,.c.hog .m{opacity:0}.c.auto .r,.c.mark .r{filter:brightness(.78)}
 .c .h{display:none}.c.hog .h{display:block}.c.hog .x{opacity:0}
 .h g{transform-origin:50px 84px}.c.new .h g{animation:pop .38s cubic-bezier(.3,1.7,.5,1)}@keyframes pop{0%{transform:scale(.3)}100%{transform:none}}
@@ -167,11 +177,11 @@ dialog h2{margin-bottom:12px}dialog .btn.go{width:100%;margin-top:16px;position:
 .note{font-size:15px;line-height:1.3;color:var(--soft);margin:-4px 0 12px}#addT{margin-top:14px;font-weight:700}
 #dQuiz{overscroll-behavior:contain}.qtop{display:flex;gap:12px;align-items:center}.qtop>svg{width:84px;height:84px;flex:none}.qtop h2{margin:0}.qtop p{font-size:15px;line-height:1.25;color:var(--soft)}
 #qstars{display:flex;gap:4px;margin-top:4px}#qstars svg{width:28px;height:28px;opacity:.28;filter:grayscale(1)}#qstars svg.in{opacity:1;filter:none;animation:pop .35s}
-#qq{font-size:21px;font-weight:800;line-height:1.2;margin:14px 0 10px;text-align:center}#qpic{display:grid;place-items:center}#qpic:not(:empty){margin-bottom:12px}
+.qq{font-size:21px;font-weight:800;line-height:1.2;margin:14px 0 10px;text-align:center}.qpic{display:grid;place-items:center}.qpic:not(:empty){margin-bottom:12px}
 .qb{width:min(58vw,30vh,230px);border-radius:12px;background:#5b3a1e;padding:3px}.qr{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;align-items:center}.qr b{font-size:30px;width:36px;text-align:center}.qm{width:40px;height:40px;border-radius:11px;flex:none}.big .qm{width:58px;height:58px;border-radius:15px}
 .qh{display:grid;grid-template-columns:repeat(5,minmax(0,52px));gap:4px;justify-content:center}.qh svg{width:100%}
-#qopts{display:grid;grid-template-columns:1fr 1fr;gap:9px}#qopts.three{grid-template-columns:1fr}#qopts button{background:var(--bg);border:3px solid transparent;border-radius:15px;min-height:54px;padding:5px 8px;font-weight:700;font-size:17px;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:8px}
-#qopts .yes{border-color:#1d8a45;background:#c9f2cf;color:#10351d}#qopts .nope{border-color:var(--berry)}#qopts .rest{opacity:.5}#qmsg{min-height:44px;margin-top:10px;font-size:16px;line-height:1.3;text-align:center}
+.qopts{display:grid;grid-template-columns:1fr 1fr;gap:9px}.qopts.three{grid-template-columns:1fr}.qopts button{background:var(--bg);border:3px solid transparent;border-radius:15px;min-height:54px;padding:5px 8px;font-weight:700;font-size:17px;line-height:1.15;display:flex;align-items:center;justify-content:center;gap:8px}
+.qopts .yes{border-color:#1d8a45;background:#c9f2cf;color:#10351d}.qopts .nope{border-color:var(--berry)}.qopts .rest{opacity:.5}.qmsg{min-height:44px;margin-top:10px;font-size:16px;line-height:1.3;text-align:center}
 #dQuiz .btn.go{margin-top:8px;position:static;box-shadow:0 5px 0 var(--berry2)}.quit{display:block;margin:12px auto 0;font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px;color:var(--soft)}
 #gq{font-size:26px;font-weight:800;text-align:center}#gmsg{min-height:22px;font-size:15px;margin-top:6px}#hint.owl svg{display:none}#hint.owl span{white-space:nowrap}dialog:focus{outline:none}#hint.owl{background:#6b3fa8;box-shadow:0 5px 0 #452472;padding-inline:4px}
 .seg{margin:8px 0 10px;display:flex;flex-wrap:wrap;gap:8px}.seg p{width:100%;line-height:1.2}.seg button{flex:1;background:var(--bg);border-radius:12px;font-weight:700;font-size:15px;border:3px solid transparent;padding:0 6px}.seg button[aria-pressed=true]{border-color:var(--berry)}
@@ -181,9 +191,9 @@ dialog h2{margin-bottom:12px}dialog .btn.go{width:100%;margin-top:16px;position:
 .add{display:flex;gap:8px;margin-top:6px}.add input{flex:1;font:inherit;font-size:17px;border:3px solid var(--line);border-radius:14px;padding:6px 12px;background:var(--bg);color:var(--ink);min-height:50px}
 </style>
 <dialog id="dRules" aria-label="Szabályok"><h2>Hogyan lakjanak a sünik?</h2><div class="rules" id="rlist"></div><p class="how"><b>Koppints egyet:</b> ágacska, ide biztosan nem ül süni. <b>Koppints még egyet:</b> süni. Harmadszorra újra üres. Ujjhúzással több ágacskát is letehetsz.</p><button class="btn go close">Értem, játsszunk!</button></dialog>
-<dialog id="dQuiz" aria-label="Bagoly-próba"><div class="qtop"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#owl"/></svg><div><h2>Bagoly-próba</h2><p>Három jó válasz, és elmondom a megoldást!</p><div id="qstars" aria-hidden="true"></div></div></div><p id="qq"></p><div id="qpic"></div><div id="qopts"></div><p id="qmsg" aria-live="polite"></p><button class="btn go" id="qnext" hidden></button><button class="close quit">Inkább kitalálom magam</button></dialog>
+<dialog id="dQuiz" aria-label="Bagoly-próba"><div class="qtop"><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#owl"/></svg><div><h2>Bagoly-próba</h2><p>Három jó válasz, és elmondom a megoldást!</p><div id="qstars" aria-hidden="true"></div></div></div><div id="qbox"></div><button class="close quit">Inkább kitalálom magam</button></dialog>
 <dialog id="dGate" aria-label="Felnőtt kérdés"><h2>Felnőtt kérdés</h2><p class="note">Ezt a beállítást egy felnőtt módosíthatja.</p><p id="gq"></p><form class="add" id="gform"><input id="gin" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Válasz"><button class="btn" id="gok">Rendben</button></form><p id="gmsg" aria-live="polite"></p><button class="close quit">Mégse</button></dialog>
-<dialog id="dSet" aria-label="Beállítások"><h2>Beállítások</h2><div id="slist"></div><button class="btn" id="share">Elküldöm valakinek</button><p class="tip" id="inst">Legyen ikonja a telefonodon! iPhone-on Safariban: Megosztás, majd Főképernyőhöz adás. Androidon Chrome-ban: menü, majd Alkalmazás telepítése.</p><p class="tip">A haladás ezen a telefonon marad, a játék semmit nem küld el. Verzió: 1.4.0</p><button class="btn" id="upd">Frissítés keresése</button><button class="btn go close">Kész</button></dialog>
+<dialog id="dSet" aria-label="Beállítások"><h2>Beállítások</h2><div id="slist"></div><button class="btn" id="share">Elküldöm valakinek</button><p class="tip" id="inst">Legyen ikonja a telefonodon! iPhone-on Safariban: Megosztás, majd Főképernyőhöz adás. Androidon Chrome-ban: menü, majd Alkalmazás telepítése.</p><p class="tip">A haladás ezen a telefonon marad, a játék semmit nem küld el. Verzió: 1.5.0</p><button class="btn" id="upd">Frissítés keresése</button><button class="btn go close">Kész</button></dialog>
 <dialog id="dWho" aria-label="Ki játszik?"><h2>Ki játszik?</h2><p class="note">Mindenkinek külön mentése van. A régi akkor is megmarad, ha valaki elölről kezdi.</p><div id="plist"></div><p id="addT"></p><form class="add" id="addF"><input id="addN" maxlength="14" placeholder="Név" autocomplete="off" aria-label="Név"><button class="btn" id="addB">Hozzáadom</button></form><button class="btn go close">Kész</button></dialog>
 
 <script src="engine.js"></script>
@@ -197,7 +207,7 @@ dialog h2{margin-bottom:12px}dialog .btn.go{width:100%;margin-top:16px;position:
   if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) document.getElementById('inst').hidden = true;
   /* Frissítés: megnyitáskor és visszatéréskor összeveti a verziót az élővel. Ha a szokásos út elakad (iPhone-on előfordul), kiüríti a tárat és újratölt.
      Csak a kezdőlapon tölt újra, a mentésekhez nem nyúl. */
-  const V = '1.4.0', SW = navigator.serviceWorker, had = !!SW?.controller, T = 'sundoku-upd'; let ready = false, stuck = false, last = 0;
+  const V = '1.5.0', SW = navigator.serviceWorker, had = !!SW?.controller, T = 'sundoku-upd'; let ready = false, stuck = false, last = 0;
   const calm = () => document.querySelector('.view.on')?.id === 'home' && !document.querySelector('dialog[open]');
   const purge = async () => {
     stuck = false; try { localStorage.setItem(T, Date.now()); } catch {}
