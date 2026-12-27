@@ -156,7 +156,7 @@ svg[viewBox^="-10"]{overflow:visible}
 
 <style>
 dialog{border:0;border-radius:26px;background:var(--card);color:var(--ink);padding:20px 18px;width:min(92vw,460px);max-height:88vh;overflow:auto}dialog::backdrop{background:rgba(10,35,20,.6)}
-dialog h2{margin-bottom:12px}dialog .btn.go{width:100%;margin-top:16px;position:sticky;bottom:0;z-index:1;box-shadow:0 5px 0 var(--berry2),0 0 0 14px var(--card)}dialog claude-share{display:block;margin-top:12px}
+dialog h2{margin-bottom:12px}dialog .btn.go{width:100%;margin-top:16px;position:sticky;bottom:0;z-index:1;box-shadow:0 5px 0 var(--berry2),0 0 0 14px var(--card),0 18px 0 14px var(--card)}dialog claude-share{display:block;margin-top:12px}
 .rules{display:grid;grid-template-columns:1fr 1fr;gap:12px}.rules svg{width:min(100%,17vh);min-width:96px;border-radius:12px;background:#5b3a1e;padding:3px}.rules p{font-size:15px;line-height:1.25;margin-top:5px}
 .rules .apr{grid-column:1/-1;display:flex;gap:12px;align-items:center;background:var(--bg);border-radius:16px;padding:10px}.rules .apr svg{flex:none;width:min(42%,19vh)}.apr p{margin:0}
 .how{margin-top:14px;font-size:16px;line-height:1.35}
@@ -164,12 +164,13 @@ dialog h2{margin-bottom:12px}dialog .btn.go{width:100%;margin-top:16px;position:
 .sw i{flex:none;width:54px;height:32px;border-radius:20px;background:#8a9c86;position:relative}.sw i::after{content:"";position:absolute;width:24px;height:24px;border-radius:50%;background:#fff;left:4px;top:4px;transition:left .15s}.sw[aria-checked=true] i{background:var(--berry)}.sw[aria-checked=true] i::after{left:26px}
 #addB{background:var(--sun);color:#3a2a00;box-shadow:0 4px 0 #c99a10}
 .note{font-size:15px;line-height:1.3;color:var(--soft);margin:-4px 0 12px}#addT{margin-top:14px;font-weight:700}
+.try{background:var(--bg);border-radius:16px;padding:10px 12px;margin:2px 0 8px}.try p{font-size:14px;line-height:1.3;margin-bottom:8px}.try button{width:calc(50% - 5px);background:var(--card);border-radius:12px;font-weight:700;border:3px solid transparent}.try button+button{margin-left:10px}.try button[aria-pressed=true]{border-color:var(--berry)}
 .pl{background:var(--bg);border-radius:18px;border:3px solid transparent;margin-bottom:9px;padding:4px 10px}.pl.on{border-color:var(--berry)}.pick1{display:flex;align-items:center;gap:10px;width:100%;text-align:left;font-weight:700;line-height:1.15}.pick1 span{overflow-wrap:anywhere}.pick1 svg{width:46px;height:46px;flex:none}.pick1 small{display:block;font-weight:500;font-size:14px}
 .acts{display:flex;flex-wrap:wrap;gap:4px 18px;padding-left:56px;margin-top:-6px}.acts button{font-size:15px;font-weight:700;text-decoration:underline;text-underline-offset:3px}
 .add{display:flex;gap:8px;margin-top:6px}.add input{flex:1;font:inherit;font-size:17px;border:3px solid var(--line);border-radius:14px;padding:6px 12px;background:var(--bg);color:var(--ink);min-height:50px}
 </style>
 <dialog id="dRules" aria-label="Szabályok"><h2>Hogyan lakjanak a sünik?</h2><div class="rules" id="rlist"></div><p class="how"><b>Koppints egyet:</b> ágacska, ide biztosan nem ül süni. <b>Koppints még egyet:</b> süni. Harmadszorra újra üres. Ujjhúzással több ágacskát is letehetsz.</p><button class="btn go close">Értem, játsszunk!</button></dialog>
-<dialog id="dSet" aria-label="Beállítások"><h2>Beállítások</h2><div id="slist"></div><button class="btn" id="share">Elküldöm valakinek</button><p class="tip" id="inst">Legyen ikonja a telefonodon! iPhone-on Safariban: Megosztás, majd Főképernyőhöz adás. Androidon Chrome-ban: menü, majd Alkalmazás telepítése.</p><p class="tip">A haladás ezen a telefonon marad, a játék semmit nem küld el. Verzió: 1.2.0</p><button class="btn go close">Kész</button></dialog>
+<dialog id="dSet" aria-label="Beállítások"><h2>Beállítások</h2><div id="slist"></div><button class="btn" id="share">Elküldöm valakinek</button><p class="tip" id="inst">Legyen ikonja a telefonodon! iPhone-on Safariban: Megosztás, majd Főképernyőhöz adás. Androidon Chrome-ban: menü, majd Alkalmazás telepítése.</p><p class="tip">A haladás ezen a telefonon marad, a játék semmit nem küld el. Verzió: 1.2.1</p><button class="btn go close">Kész</button></dialog>
 <dialog id="dWho" aria-label="Ki játszik?"><h2>Ki játszik?</h2><p class="note">Mindenkinek külön mentése van. A régi akkor is megmarad, ha valaki elölről kezdi.</p><div id="plist"></div><p id="addT"></p><form class="add" id="addF"><input id="addN" maxlength="14" placeholder="Név" autocomplete="off" aria-label="Név"><button class="btn" id="addB">Hozzáadom</button></form><button class="btn go close">Kész</button></dialog>
 
 <script src="engine.js"></script>

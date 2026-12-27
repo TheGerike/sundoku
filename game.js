@@ -140,48 +140,73 @@ async function sync() {   // bejelentkezve a haladás a fiókhoz is mentődik; n
 const total = p => Object.keys(p.done).length + Object.values(p.end).reduce((a, b) => a + b, 0);
 
 /* ---------- Hang ---------- */
-let AC = null, OUT = null;
-// iPhone-on a webes hang alapból a némító kapcsolót követi; a 'playback' mód ettől függetlenül megszólal
-function wake() {
-  if (!D.sound) return false;
-  try {
-    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
-    if (!AC) {
-      AC = new (window.AudioContext || window.webkitAudioContext)(); OUT = AC.createGain(); OUT.gain.value = .9;
-      const c = AC.createDynamicsCompressor(); OUT.connect(c); c.connect(AC.destination);
+/* Két lejátszó van. 'file': előre kiszámolt hangfájlok <audio> elemmel – iPhone-on ez a biztos, a némító kapcsoló sem fogja meg.
+   'web': Web Audio – gépen, Androidon gyorsabb. Egy hang = hangjegyek listája: [hangmagasság, kezdés, hossz, hangerő, hullám, csúszás vége, csengés] vagy ['zaj', kezdés, hossz, szín, hangerő]. */
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1;
+const P9 = [523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5, 1568];
+const TUNES = {
+  mark: [[1100, 0, .07, .28, 't', 620]], off: [[620, 0, .09, .25, 't', 380]], tap: [[760, 0, .06, .2, 't', 560]],
+  crunch: [0, .11, .2].map((t, i) => ['zaj', .12 + t, .09, 1900 - i * 350, 1]),
+  bad: [[392, 0, .18, .4, 't', 311], [294, .16, .3, .4, 't', 196]], help: [[784, 0, .35, .32, 's', 0, .3], [1174.7, .1, .45, .32, 's', 0, .3]],
+  win: [...[0, 2, 3, 5, 3, 5, 7, 8].flatMap((k, i) => [[P9[k], .18 + i * .13, .75, .42, 's', 0, .3], ...(i % 2 ? [] : [[P9[k] / 2, .18 + i * .13, .9, .25, 't']])]), ...[5, 7, 8].map(k => [P9[k], 1.3, 1.4, .25, 's', 0, .3])]
+};
+P9.forEach((f, k) => TUNES['hog' + k] = [[f, 0, .55, .5, 's', 0, .3], [f * 1.5, .07, .4, .22, 's', 0, .3]]);
+const split = ([f, at, len, v, w, to, ring]) => [[f, at, len, v, w, to], ...(ring ? [[f * 3.93, at, len * .3, v * ring, w, to * 3.93]] : [])];
+// --- hangfájl
+const RATE = 22050, bank = new Map();
+function wav(tune) {
+  const T = Math.max(...tune.map(n => n[1] + n[2])) + .06, N = Math.ceil(T * RATE), x = new Float32Array(N);
+  for (const n of tune) {
+    if (n[0] === 'zaj') { const a = Math.floor(n[1] * RATE), m = Math.floor(n[2] * RATE), c = Math.min(.9, n[3] * 2 * Math.PI / RATE); let lo = 0, hi = 0; for (let i = 0; i < m && a + i < N; i++) { const z = (Math.random() * 2 - 1) * (1 - i / m) ** 2; lo += c * (z - lo); hi += c * .4 * (lo - hi); x[a + i] += (lo - hi) * n[4]; } continue; }
+    for (const [f, at, len, v, w, to] of split(n)) {
+      const a = Math.floor(at * RATE), m = Math.floor(len * RATE); let ph = 0;
+      for (let i = 0; i < m && a + i < N; i++) { const t = i / RATE; ph += (to ? f * (to / f) ** (i / m) : f) / RATE; const q = ph % 1, o = w === 't' ? 1 - 4 * Math.abs(q - .5) : Math.sin(2 * Math.PI * ph), env = t < .008 ? t / .008 : Math.exp(-7 * (t - .008) / len); x[a + i] += o * v * env; }
     }
-    if (AC.state !== 'running') AC.resume();   // zárolás vagy hívás után is újraéled
+  }
+  let top = .001; for (const v of x) top = Math.max(top, Math.abs(v)); const g = Math.min(1.7, .92 / top), d = new DataView(new ArrayBuffer(44 + N * 2)), str = (o, t) => [...t].forEach((c, i) => d.setUint8(o + i, c.charCodeAt(0)));
+  str(0, 'RIFF'); d.setUint32(4, 36 + N * 2, true); str(8, 'WAVEfmt '); d.setUint32(16, 16, true); d.setUint16(20, 1, true); d.setUint16(22, 1, true); d.setUint32(24, RATE, true); d.setUint32(28, RATE * 2, true); d.setUint16(32, 2, true); d.setUint16(34, 16, true); str(36, 'data'); d.setUint32(40, N * 2, true);
+  for (let i = 0; i < N; i++) d.setInt16(44 + i * 2, Math.max(-1, Math.min(1, x[i] * g)) * 32767, true);
+  return URL.createObjectURL(new Blob([d], { type: 'audio/wav' }));
+}
+const urls = {};
+function playFile(name) {
+  const els = bank.get(name) || []; let a = els.find(e => e.paused || e.ended);
+  if (!a) { if (els.length > 2) a = els[0]; else { a = new Audio(urls[name] ??= wav(TUNES[name])); a.preload = 'auto'; els.push(a); bank.set(name, els); } }
+  try { a.currentTime = 0; } catch {}
+  return a.play();
+}
+// --- Web Audio
+let AC = null, OUT = null;
+function wake() {
+  try {
+    if (!AC) { AC = new (window.AudioContext || window.webkitAudioContext)(); OUT = AC.createGain(); OUT.gain.value = .9; const c = AC.createDynamicsCompressor(); OUT.connect(c); c.connect(AC.destination); }
+    if (AC.state !== 'running') AC.resume();
     return true;
   } catch { return false; }
 }
-function hush() { try { AC?.suspend(); if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch {} }
-for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, wake, true);
-// egy hang: alaphang, rövid csilingelő felhang, opcionális csúszás
-function note(f, at = 0, len = .5, vol = .4, type = 'sine', to = 0, ring = .3) {
+function playWeb(name) {
   if (!wake()) return;
-  try {
-    const t = AC.currentTime + at + .005;
-    for (const [m, v, l] of ring ? [[1, vol, len], [3.93, vol * ring, len * .3]] : [[1, vol, len]]) {
-      const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f * m, t); if (to) o.frequency.exponentialRampToValueAtTime(to * m, t + l);
-      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + l);
-      o.connect(g); g.connect(OUT); o.start(t); o.stop(t + l + .05);
+  for (const n of TUNES[name]) {
+    if (n[0] === 'zaj') { const t = AC.currentTime + n[1], N = Math.floor(AC.sampleRate * n[2]), b = AC.createBuffer(1, N, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < N; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / N) ** 2; const s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = n[3]; q.Q.value = .8; g.gain.value = n[4]; s.connect(q); q.connect(g); g.connect(OUT); s.start(t); continue; }
+    for (const [f, at, len, v, w, to] of split(n)) {
+      const t = AC.currentTime + at + .005, o = AC.createOscillator(), g = AC.createGain(); o.type = w === 't' ? 'triangle' : 'sine'; o.frequency.setValueAtTime(f, t); if (to) o.frequency.exponentialRampToValueAtTime(to, t + len);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + len); o.connect(g); g.connect(OUT); o.start(t); o.stop(t + len + .05);
     }
-  } catch {}
+  }
 }
-function noise(at, len, f, vol) {
-  if (!wake()) return;
+const engine = () => D.eng || (IOS ? 'file' : 'web');
+function sound(name, eng = engine()) {
+  if (!D.sound) return;
   try {
-    const t = AC.currentTime + at, n = Math.floor(AC.sampleRate * len), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
-    const s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = .8; g.gain.value = vol; s.connect(q); q.connect(g); g.connect(OUT); s.start(t);
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+    if (eng === 'file') playFile(name)?.catch?.(() => { try { playWeb(name); } catch {} }); else playWeb(name);
   } catch {}
 }
-const PENTA = [523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5, 1568];
-const sfx = {
-  mark: () => note(1100, 0, .07, .28, 'triangle', 620, 0), off: () => note(620, 0, .09, .25, 'triangle', 380, 0), tap: () => note(760, 0, .06, .2, 'triangle', 560, 0),
-  hog: k => { note(PENTA[k % 9], 0, .55, .5); note(PENTA[k % 9] * 1.5, .07, .4, .22); }, crunch: () => [0, .11, .2].forEach((t, i) => noise(.12 + t, .09, 1900 - i * 350, 1.1)),
-  bad: () => { note(392, 0, .18, .4, 'triangle', 311, 0); note(294, .16, .3, .4, 'triangle', 196, 0); }, help: () => { note(784, 0, .35, .32); note(1174.7, .1, .45, .32); },
-  win: () => { [0, 2, 3, 5, 3, 5, 7, 8].forEach((k, i) => { note(PENTA[k], i * .13, .75, .42); if (i % 2 === 0) note(PENTA[k] / 2, i * .13, .9, .25, 'triangle', 0, 0); }); [5, 7, 8].forEach(k => note(PENTA[k], 1.12, 1.4, .25)); }
-};
+function hush() { try { bank.forEach(l => l.forEach(a => a.pause())); AC?.suspend(); if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch {} }
+// háttérből visszatérve a régi lejátszók néha némák maradnak: újakat készítünk
+document.addEventListener('visibilitychange', () => { if (!document.hidden) return; hush(); bank.clear(); try { AC?.close(); } catch {} AC = null; });
+for (const e of ['touchend', 'click', 'keydown']) addEventListener(e, () => { if (D.sound && engine() === 'web') wake(); }, true);
+const sfx = Object.fromEntries(['mark', 'off', 'tap', 'crunch', 'bad', 'help', 'win'].map(k => [k, () => sound(k)])); sfx.hog = k => sound('hog' + (k % 9));
 // minden gombnyomás ad egy kis hangot; ahol külön hang szól, ott nem
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#tools,#win,#dwear,#plist,#slist') && b.id !== 'snd' && b.id !== 'drnd') sfx.tap(); });
 
@@ -419,7 +444,7 @@ function win() {
   tick(); G.won = true; G.hint = null; G.cur = -1; const p = me(), before = total(p), t = Math.max(1, Math.round(G.sec)), g = G.helped || G.id === 'w0-0' && !p.done['w0-0'] ? 0 : 1, a = G.id.slice(0, 2);
   if (a[0] === 'e') p.end[a[1]] = Math.max(p.end[a[1]] || 0, +G.id.slice(3) + 1);
   else { const o = p.done[G.id]; p.done[G.id] = o ? { t: Math.min(o.t, t), g: Math.max(o.g, g) } : { t, g }; }
-  delete D.wip[wipKey(G.id)]; save(); B.classList.add('won'); paint(); setTimeout(sfx.win, 180);
+  delete D.wip[wipKey(G.id)]; save(); B.classList.add('won'); paint(); sfx.win();
   const now = total(p), gift = WEAR.find(w => w[3] > before && w[3] <= now), left = giftIn(p);
   let next = null, lab = 'Következő kert';
   if (a[0] === 'w') { const k = `w${G.L.w}-${G.L.i + 1}`; next = WORLD_LEVELS[G.L.w][G.L.i + 1] ? k : G.L.w < 4 ? `w${G.L.w + 1}-0` : null; if (next && next[1] !== G.id[1]) lab = 'Irány: ' + WORLDS[+next[1]][0]; }
@@ -444,10 +469,10 @@ let rules;
 document.querySelectorAll('dialog').forEach(d => { d.querySelector('.close').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close(); }); });
 function sndIcon() { $('snd').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/>${D.sound ? '<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`; $('snd').setAttribute('aria-pressed', !!D.sound); }
 function settings() {
-  const p = me(); $('slist').innerHTML = [['sound', D.sound, 'Hangok', 'Némított telefonon is szólhat. Kikapcsolva nem zavarja a zenédet.'], ['auto', p.auto, 'Automatikus ágacskák', 'A letett süni kizárt kockáit megjelöli.'], ['warn', p.warn, 'Szóljon, ha tévedek', 'A Tanulókertben mindig szól.']].map(([k, v, t, s]) => `<button class="sw" role="switch" data-s="${k}" aria-checked="${!!v}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i></i></button>`).join('') + '<button class="btn" id="setRules" style="width:100%;margin-top:10px;background:var(--bg)">Szabályok</button>';
+  const p = me(); $('slist').innerHTML = [['sound', D.sound, 'Hangok', 'Némított telefonon is szólhat. Kikapcsolva nem zavarja a zenédet.'], ['auto', p.auto, 'Automatikus ágacskák', 'A letett süni kizárt kockáit megjelöli.'], ['warn', p.warn, 'Szóljon, ha tévedek', 'A Tanulókertben mindig szól.']].map(([k, v, t, s]) => `<button class="sw" role="switch" data-s="${k}" aria-checked="${!!v}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i></i></button>`).join('') + `<div class="try" ${D.sound ? '' : 'hidden'}><p>Nem hallod? Koppints mindkettőre, és maradj annál, amelyik szól. A hangerőt közben a telefon oldalán állítsd.</p><button data-e="file" aria-pressed="${engine() === 'file'}">1. hang</button><button data-e="web" aria-pressed="${engine() === 'web'}">2. hang</button></div>` + '<button class="btn" id="setRules" style="width:100%;margin-top:10px;background:var(--bg)">Szabályok</button>';
   $('setRules').onclick = () => { rules(true); $('dSet').close(); openD('dRules'); };
 }
-$('slist').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const k = b.dataset.s; if (k === 'sound') { D.sound = D.sound ? 0 : 1; if (!D.sound) hush(); } else { me()[k] = me()[k] ? 0 : 1; me().t = Date.now(); } save(); settings(); sndIcon(); k === 'sound' ? sfx.help() : sfx.mark(); };
+$('slist').onclick = e => { const t = e.target.closest('[data-e]'); if (t) { D.eng = t.dataset.e; save(); sound('win'); return settings(); } const b = e.target.closest('[data-s]'); if (!b) return; const k = b.dataset.s; if (k === 'sound') { D.sound = D.sound ? 0 : 1; if (!D.sound) hush(); } else { me()[k] = me()[k] ? 0 : 1; me().t = Date.now(); } save(); settings(); sndIcon(); k === 'sound' ? sfx.help() : sfx.mark(); };
 $('gear').onclick = () => { settings(); openD('dSet'); };
 $('snd').onclick = () => { D.sound = D.sound ? 0 : 1; if (!D.sound) hush(); save(); sndIcon(); sfx.help(); };
 $('rulesB').onclick = () => openD('dRules');
@@ -492,5 +517,5 @@ function start(d) {
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => { if (G && view === 'game') keep(); return { S, D, id: view === 'game' && !G.won ? G.id : null, from: G?.from || 'home' }; });
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
-window.__sun = { get G() { return G; }, get audio() { return { AC, OUT }; }, level, play, show, findHint };
+window.__sun = { get G() { return G; }, get audio() { return { AC, OUT, bank, wav, TUNES }; }, level, play, show, findHint };
 }
