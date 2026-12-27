@@ -177,7 +177,7 @@ function wav(tune) {
 const urls = {};
 function playFile(name) {
   const els = bank.get(name) || []; let a = els.find(e => e.paused || e.ended);
-  if (!a) { if (els.length > 2) a = els[0]; else { a = new Audio(urls[name] ??= wav(TUNES[name])); a.preload = 'auto'; els.push(a); bank.set(name, els); } }
+  if (!a) { if (els.length > 5) { a = els.shift(); els.push(a); } else { a = new Audio(urls[name] ??= wav(TUNES[name])); a.preload = 'auto'; els.push(a); bank.set(name, els); } }
   try { a.currentTime = 0; } catch {}
   return a.play();
 }
@@ -201,10 +201,8 @@ function playWeb(name) {
   }
 }
 const engine = () => D.eng || (IOS ? 'file' : 'web');
-let lastMark = 0;
 function sound(name, eng = engine()) {
   if (!D.sound) return;
-  if (name === 'mark') { const t = performance.now(); if (t - lastMark < 90) return; lastMark = t; }   // gyors jelölésnél, húzásnál ne torlódjon
   try {
     if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
     if (eng === 'file') playFile(name)?.catch?.(() => { try { playWeb(name); } catch {} }); else playWeb(name);
