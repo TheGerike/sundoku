@@ -22,44 +22,86 @@ const BODY = `<ellipse cx="50" cy="91" rx="31" ry="5" fill="#000" opacity=".18"/
 <circle cx="25" cy="41" r="8.500" fill="#ffe2c0"/><circle cx="75" cy="41" r="8.500" fill="#ffe2c0"/><circle cx="25" cy="41" r="4.500" fill="#f5a59a"/><circle cx="75" cy="41" r="4.500" fill="#f5a59a"/>
 <path d="M21 64C18 47 33 38 42 46c4 4 5 1 8-4 3 5 4 8 8 4 9-8 24 1 21 18-2 16-15 24-29 24S23 80 21 64Z" fill="#ffe2c0"/><circle cx="30" cy="71" r="5.500" fill="#ff9d94" opacity=".75"/><circle cx="70" cy="71" r="5.500" fill="#ff9d94" opacity=".75"/>
 <ellipse cx="50" cy="67" rx="5" ry="3.800" fill="#3a1d10"/><ellipse cx="48.500" cy="65.800" rx="1.500" ry="1" fill="#fff"/>`;
+const CUT = BODY.indexOf('<circle cx="25" cy="41"'), BACKP = BODY.slice(0, CUT), FRONT = BODY.slice(CUT);
+const RAINBOW = BACKP.slice(0, BACKP.indexOf('<path')) + Array.from({ length: 24 }, (_, i) => { const a = i * Math.PI / 12 - Math.PI / 2, p = (o, m) => (50 + Math.cos(a + o) * 43 * m).toFixed(1) + ' ' + (50 + Math.sin(a + o) * 40 * m).toFixed(1); return `<path d="M50 50L${p(-.15, .82)}L${p(0, 1.02)}L${p(.15, .82)}Z" fill="hsl(${i * 15} 82% 58%)" stroke="hsl(${i * 15} 82% 58%)" stroke-width="1.500" stroke-linejoin="round"/>`; }).join('');
 const ln = 'fill="none" stroke="#3a1d10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"';
 const FACE = {
   ok: `<circle cx="38" cy="60" r="5" fill="#2a140a"/><circle cx="62" cy="60" r="5" fill="#2a140a"/><circle cx="39.800" cy="58" r="1.800" fill="#fff"/><circle cx="63.800" cy="58" r="1.800" fill="#fff"/><path d="M45 74q5 5 10 0" ${ln}/>`,
   joy: `<path d="M33 61q5-7 10 0M57 61q5-7 10 0" ${ln}/><path d="M43 73h14q-1 9-7 9t-7-9Z" fill="#8c1f2f"/>`,
   ouch: `<path d="M34 56l8 4-8 4M66 56l-8 4 8 4" ${ln}/><ellipse cx="50" cy="77" rx="4" ry="4.500" fill="#8c1f2f"/>`};
 // Ruhák: név, hány megoldott kert után jár, rajz
+const star = (x, y, k, f) => `<path d="M${Array.from({ length: 10 }, (_, i) => { const a = i * Math.PI / 5 - Math.PI / 2, m = i % 2 ? k * .45 : k; return (x + Math.cos(a) * m).toFixed(1) + ' ' + (y + Math.sin(a) * m).toFixed(1); }).join('L')}Z" fill="${f}" stroke="${f}" stroke-width="1.5" stroke-linejoin="round"/>`;
+const heart = (x, y, k, f) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 9C-13 0-10-9-4.500-9-1.500-9 0-6.500 0-5c0-1.500 1.500-4 4.500-4C10-9 13 0 0 9Z" fill="${f}"/>`;
+const both = t => t + `<g transform="translate(100) scale(-1 1)">${t}</g>`;   // bal oldal tükrözve jobbra
+const flow = (x, y, k, f, c) => `<g transform="translate(${x - 50 * k} ${y - 50 * k}) scale(${k})">${petals(5, 22, 20, 17, f)}<circle cx="50" cy="50" r="13" fill="${c}"/></g>`;
+const PAW = '<circle cx="83" cy="80" r="6.500" fill="#e8b98c"/>';
+const SLOTS = [['h', 'Fej'], ['e', 'Szem'], ['a', 'Arc'], ['n', 'Nyak'], ['b', 'Hát'], ['k', 'Kéz'], ['c', 'Szín']];
+// Ruhák: azonosító, hely, név, hány megoldott kert után jár (0: rögtön), rajz. Az azonosítók a mentésben vannak, ne változzanak.
 const WEAR = [
-  ['Semmi', 0, ''],
-  ['Masni', 0, '<path d="M50 24C36 8 26 12 28 24s14 10 22 0ZM50 24C64 8 74 12 72 24s-14 10-22 0Z" fill="#e8306f"/><circle cx="50" cy="23" r="6" fill="#a8144a"/>'],
-  ['Virágkoszorú', 3, [[24, 30], [36, 20], [50, 16], [64, 20], [76, 30]].map(([x, y], i) => `<g transform="translate(${x - 12} ${y - 12}) scale(.24)">${petals(5, 22, 20, 17, ['#fff', '#ff9ec4', '#ffd23f', '#ff9ec4', '#fff'][i])}<circle cx="50" cy="50" r="13" fill="${i % 2 ? '#fff' : '#f08a00'}"/></g>`).join('')],
-  ['Piros sál', 6, '<path d="M24 82q26 14 52 0l2 9q-28 13-56 0Z" fill="#d4222f"/><path d="M62 88l12-3 3 14-11 1Z" fill="#a8121f"/><path d="M34 87l1 8M46 90v8M58 90l-1 7" stroke="#fff" stroke-width="3"/>'],
-  ['Eperkalap', 10, '<path d="M22 34C22 10 40 4 50 4s28 6 28 30q-28 9-56 0Z" fill="#e0304e"/><path d="M34 8q8 0 10-6h12q2 6 10 6-6 8-16 6-10 2-16-6Z" fill="#2f8a3f"/><g fill="#ffe08a"><circle cx="36" cy="24" r="2.300"/><circle cx="50" cy="28" r="2.300"/><circle cx="64" cy="24" r="2.300"/></g>'],
-  ['Szemüveg', 15, '<g fill="#bfe9ff" fill-opacity=".45" stroke="#1d3f8f" stroke-width="4"><circle cx="37" cy="60" r="11"/><circle cx="63" cy="60" r="11"/></g><path d="M48 58q2-2 4 0M26 57l-6-3M74 57l6-3" stroke="#1d3f8f" stroke-width="4" fill="none"/>'],
-  ['Télisapka', 21, '<path d="M22 32C22 10 36 6 50 6s28 4 28 26Z" fill="#2f7fd0"/><path d="M30 20l6-6 7 6 7-6 7 6 7-6 6 6" stroke="#fff" stroke-width="3.500" fill="none"/><rect x="17" y="28" width="66" height="11" rx="5.500" fill="#fff"/><circle cx="50" cy="5" r="7" fill="#fff"/>'],
-  ['Szalmakalap', 28, '<ellipse cx="50" cy="31" rx="45" ry="9" fill="#e9b949"/><path d="M27 29C27 8 38 6 50 6s23 2 23 23q-23 7-46 0Z" fill="#f6d06a"/><path d="M27 23q23 7 46 0v7q-23 7-46 0Z" fill="#d4225f"/>'],
-  ['Fejhallgató', 36, '<path d="M18 50C16 8 84 8 82 50" fill="none" stroke="#3b2a78" stroke-width="6"/><rect x="10" y="42" width="15" height="24" rx="7" fill="#7b4ee0"/><rect x="75" y="42" width="15" height="24" rx="7" fill="#7b4ee0"/>'],
-  ['Gombakalap', 45, '<path d="M12 34C12 8 34 2 50 2s38 6 38 32q-38 11-76 0Z" fill="#d8262a"/><g fill="#fff"><ellipse cx="34" cy="16" rx="7" ry="5.500"/><ellipse cx="60" cy="12" rx="7" ry="5"/><ellipse cx="74" cy="26" rx="6" ry="5"/><ellipse cx="48" cy="28" rx="6" ry="4.500"/><ellipse cx="22" cy="29" rx="5" ry="4"/></g>'],
-  ['Varázslósüveg', 55, '<path d="M24 32L52-6 76 32q-26 8-52 0Z" fill="#4b2fa8"/><ellipse cx="50" cy="32" rx="40" ry="7" fill="#37207f"/><path d="M46 14l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5ZM60 20l1.500 3 3 .5-2 2 .5 3-3-1.500-3 1.500.5-3-2-2 3-.5Z" fill="#ffd23f"/>'],
-  ['Korona', 70, '<path d="M24 34L20 8l16 12L50 2l14 18L80 8l-4 26q-26 7-52 0Z" fill="#ffc928" stroke="#c98a00" stroke-width="2.500" stroke-linejoin="round"/><circle cx="50" cy="26" r="4.500" fill="#d4225f"/><circle cx="34" cy="28" r="3.500" fill="#2f7fd0"/><circle cx="66" cy="28" r="3.500" fill="#2f7fd0"/>'],
-  ['Bukósisak', 85, '<path d="M13 54C10 14 32 5 50 5s40 9 37 49l-10 2C78 40 66 36 50 36S22 40 23 56Z" fill="#e4491b"/><path d="M43 5.500h14L56 36H44Z" fill="#fff"/><path d="M22 47q28-20 56 0" fill="none" stroke="#1c2a33" stroke-width="5"/>'],
-  ['Unikornisszarv', 100, '<path d="M50-8L60 27q-10 5-20 0Z" fill="#ffd23f"/><path d="M46 8l9 4M43 17l14 5" stroke="#e08a00" stroke-width="3"/><path d="M39 28c-14-6-20 2-22 14 8-6 12-2 18-6ZM61 28c14-6 20 2 22 14-8-6-12-2-18-6Z" fill="#ff8ac0"/><path d="M41 30q9 5 18 0l-3 8H44Z" fill="#9b6cf0"/>']];
-const COLORS = [['#a86f42', '#6d4123', 'Barna'], ['#d9a441', '#9a6414', 'Mézszínű'], ['#a9b0b8', '#626b75', 'Ezüst'], ['#f08cb4', '#b23f72', 'Rózsaszín'], ['#a184dd', '#5f3fa6', 'Lila'], ['#5c3a2a', '#321c12', 'Csoki']];
+  ['masni', 'h', 'Masni', 0, '<path d="M50 24C36 8 26 12 28 24s14 10 22 0ZM50 24C64 8 74 12 72 24s-14 10-22 0Z" fill="#e8306f"/><circle cx="50" cy="23" r="6" fill="#a8144a"/>'],
+  ['nyuszi', 'h', 'Nyuszifül', 0, both('<g transform="rotate(-10 36 24)"><ellipse cx="36" cy="10" rx="8" ry="19" fill="#fff" stroke="#e3d3da" stroke-width="1.500"/><ellipse cx="36" cy="11" rx="4" ry="13" fill="#ffb3cf"/></g>')],
+  ['napszem', 'e', 'Napszemüveg', 0, '<path d="M23 53h23q2 17-11 18-12 0-12-18ZM54 53h23q0 18-12 18-13-1-11-18Z" fill="#1c1c28"/><path d="M44 56q6-3 12 0" stroke="#1c1c28" stroke-width="4" fill="none"/><path d="M28 57l6 0M59 57l6 0" stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".7"/>'],
+  ['pir', 'a', 'Szívecskék', 0, heart(29, 72, .62, '#ff3f7f') + heart(71, 72, .62, '#ff3f7f')],
+  ['csokor', 'n', 'Csokor\u00adnyakkendő', 0, '<path d="M50 89L34 81q-3 8 0 16ZM50 89l16-8q3 8 0 16Z" fill="#7b2fd0"/><circle cx="50" cy="89" r="4.500" fill="#ffd23f"/>'],
+  ['kopeny', 'b', 'Hősköpeny', 0, '<path d="M24 36C8 50-2 74-8 97q14-5 24 1 16-6 34 0 18-6 34 0 10-6 24-1C102 74 92 50 76 36Z" fill="#d4222f"/><path d="M8 62Q2 78-1 93M92 62q6 16 9 31" stroke="#8f0f1c" stroke-width="3" fill="none"/>'],
+  ['lufi', 'k', 'Lufi', 0, '<path d="M84 80Q98 60 92 34" stroke="#5b3a1e" stroke-width="2" fill="none"/><ellipse cx="92" cy="14" rx="14" ry="17" fill="#ff4f8b"/><path d="M88 34l4-4 4 4Z" fill="#c92c63"/><path d="M84 9q2-6 7-7" stroke="#fff" stroke-width="3" stroke-linecap="round" fill="none" opacity=".8"/>' + PAW],
+  ['szeplo', 'a', 'Szeplők', 1, both('<g fill="#b8683a"><circle cx="27" cy="69" r="1.700"/><circle cx="33" cy="71" r="1.700"/><circle cx="29" cy="75" r="1.700"/><circle cx="36" cy="76" r="1.500"/></g>')],
+  ['pillango', 'b', 'Pillangó\u00adszárny', 2, both('<path d="M30 50C16 10-12 8-11 30c0 16 14 24 41 24Z" fill="#8f5cf0"/><path d="M30 54C6 54-10 66-6 82c4 14 26 10 38-20Z" fill="#ff7ac0"/><circle cx="4" cy="30" r="6" fill="#ffe36b"/><circle cx="6" cy="76" r="5" fill="#fff"/>')],
+  ['koszoru', 'h', 'Virágkoszorú', 3, [[24, 30], [36, 20], [50, 16], [64, 20], [76, 30]].map(([x, y], i) => `<g transform="translate(${x - 12} ${y - 12}) scale(.24)">${petals(5, 22, 20, 17, ['#fff', '#ff9ec4', '#ffd23f', '#ff9ec4', '#fff'][i])}<circle cx="50" cy="50" r="13" fill="${i % 2 ? '#fff' : '#f08a00'}"/></g>`).join('')],
+  ['nyaloka', 'k', 'Nyalóka', 4, '<path d="M84 90L92 56" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="94" cy="44" r="14" fill="#ff5f9e"/><path d="M94 44c0-4 6-4 6 1s-11 7-12-1 12-13 17-3" stroke="#fff" stroke-width="3.500" fill="none" stroke-linecap="round"/>' + PAW],
+  ['cica', 'h', 'Cicafül', 5, both('<path d="M19 34L20 2 45 18Z" fill="#3a3a48" stroke="#3a3a48" stroke-width="3" stroke-linejoin="round"/><path d="M25 25l0-14 11 8Z" fill="#ff9ec4"/>')],
+  ['sal', 'n', 'Piros sál', 6, '<path d="M24 82q26 14 52 0l2 9q-28 13-56 0Z" fill="#d4222f"/><path d="M62 88l12-3 3 14-11 1Z" fill="#a8121f"/><path d="M34 87l1 8M46 90v8M58 90l-1 7" stroke="#fff" stroke-width="3"/>'],
+  ['szivszem', 'e', 'Szívszemüveg', 7, heart(36, 61, 1.25, '#ff2f74') + heart(64, 61, 1.25, '#ff2f74') + '<path d="M45 57q5-3 10 0" stroke="#ff2f74" stroke-width="4" fill="none"/><path d="M29 57l3-2M57 57l3-2" stroke="#fff" stroke-width="3" stroke-linecap="round"/>'],
+  ['bajuszc', 'a', 'Cicabajusz', 8, both('<path d="M32 68L10 63M32 72L9 73M33 76L12 83" stroke="#3a1d10" stroke-width="2.200" stroke-linecap="round"/>')],
+  ['csap', 'h', 'Katicacsáp', 9, both('<path d="M42 16Q38 4 30-1" stroke="#22222c" stroke-width="3.500" fill="none"/><circle cx="29" cy="-2" r="6" fill="#e5202c"/>') + '<path d="M30 20q20-10 40 0" stroke="#22222c" stroke-width="5" fill="none" stroke-linecap="round"/>'],
+  ['eper', 'h', 'Eperkalap', 10, '<path d="M22 34C22 10 40 4 50 4s28 6 28 30q-28 9-56 0Z" fill="#e0304e"/><path d="M34 8q8 0 10-6h12q2 6 10 6-6 8-16 6-10 2-16-6Z" fill="#2f8a3f"/><g fill="#ffe08a"><circle cx="36" cy="24" r="2.300"/><circle cx="50" cy="28" r="2.300"/><circle cx="64" cy="24" r="2.300"/></g>'],
+  ['palca', 'k', 'Varázspálca', 11, '<path d="M81 92L93 56" stroke="#7b4ee0" stroke-width="4.500" stroke-linecap="round"/>' + star(95, 47, 14, '#ffd23f') + '<circle cx="80" cy="50" r="2" fill="#fff"/><circle cx="106" cy="66" r="2" fill="#fff"/>' + PAW],
+  ['gyongy', 'n', 'Gyöngysor', 12, Array.from({ length: 9 }, (_, i) => `<circle cx="${26 + i * 6}" cy="${(83 + 8 * Math.sin(i / 8 * Math.PI)).toFixed(1)}" r="3.600" fill="${i === 4 ? '#ff7ac0' : '#fff'}" stroke="#d9c6ce"/>`).join('')],
+  ['angyal', 'b', 'Angyalszárny', 13, both('<path d="M32 60C24 20-4 10-11 14c0 8 2 12 5 16-4 0-6 0-7 1 2 8 5 11 9 14-3 1-5 2-6 3 6 11 20 15 42 12Z" fill="#fff" stroke="#c9dcee" stroke-width="2"/>') + '<ellipse cx="50" cy="-3" rx="17" ry="4.500" fill="none" stroke="#ffd23f" stroke-width="4"/>'],
+  ['csillag', 'a', 'Csillagok', 14, star(28, 72, 7, '#ffc400') + star(72, 72, 7, '#ffc400')],
+  ['szemuveg', 'e', 'Szemüveg', 15, '<g fill="#bfe9ff" fill-opacity=".45" stroke="#1d3f8f" stroke-width="4"><circle cx="37" cy="60" r="11"/><circle cx="63" cy="60" r="11"/></g><path d="M48 58q2-2 4 0M26 57l-6-3M74 57l6-3" stroke="#1d3f8f" stroke-width="4" fill="none"/>'],
+  ['parti', 'h', 'Partisüveg', 16, '<path d="M29 25L50-10 71 25q-21 8-42 0Z" fill="#17b3a6"/><path d="M41 5l16 7M35 15l27 11" stroke="#ffe36b" stroke-width="4.500"/><circle cx="50" cy="-9" r="6" fill="#ff4f8b"/>'],
+  ['fagyi', 'k', 'Fagyi', 17, '<path d="M83 62h22L94 92Z" fill="#e3a24e"/><path d="M88 66l10 14M100 66l-9 14" stroke="#b9772a" stroke-width="2"/><circle cx="88" cy="56" r="9" fill="#ff9ec4"/><circle cx="101" cy="56" r="9" fill="#8a5a36"/><circle cx="94" cy="45" r="9" fill="#fff3cf"/><circle cx="94" cy="35" r="3.500" fill="#d4222f"/>' + PAW],
+  ['szivar', 'h', 'Szivárvány', 18, [['#e5383b', 40], ['#ff9f1c', 35], ['#ffd23f', 30], ['#3fb950', 25], ['#4d8df5', 20]].map(([c, k]) => `<path d="M${50 - k} 30A${k} ${k * .9} 0 0 1 ${50 + k} 30" stroke="${c}" stroke-width="5.500" fill="none"/>`).join('') + both('<g fill="#fff"><circle cx="8" cy="31" r="7"/><circle cx="17" cy="28" r="8"/><circle cx="26" cy="32" r="7"/></g>')],
+  ['korona', 'h', 'Korona', 20, '<path d="M24 34L20 8l16 12L50 2l14 18L80 8l-4 26q-26 7-52 0Z" fill="#ffc928" stroke="#c98a00" stroke-width="2.500" stroke-linejoin="round"/><circle cx="50" cy="26" r="4.500" fill="#d4225f"/><circle cx="34" cy="28" r="3.500" fill="#2f7fd0"/><circle cx="66" cy="28" r="3.500" fill="#2f7fd0"/>'],
+  ['telisapka', 'h', 'Télisapka', 21, '<path d="M22 32C22 10 36 6 50 6s28 4 28 26Z" fill="#2f7fd0"/><path d="M30 20l6-6 7 6 7-6 7 6 7-6 6 6" stroke="#fff" stroke-width="3.500" fill="none"/><rect x="17" y="28" width="66" height="11" rx="5.500" fill="#fff"/><circle cx="50" cy="5" r="7" fill="#fff"/>'],
+  ['csillagszem', 'e', 'Csillag\u00adszemüveg', 23, star(36, 61, 15, '#ffc400') + star(64, 61, 15, '#ffc400') + '<circle cx="36" cy="61" r="5.500" fill="#2a2140"/><circle cx="64" cy="61" r="5.500" fill="#2a2140"/><path d="M47 60h6" stroke="#ffc400" stroke-width="4"/>'],
+  ['katica', 'b', 'Katicaszárny', 25, both('<path d="M34 34C4 20-14 44-8 70c4 18 26 16 42 8Z" fill="#e5202c" stroke="#22222c" stroke-width="3"/><g fill="#22222c"><circle cx="4" cy="44" r="5"/><circle cx="0" cy="62" r="4.500"/><circle cx="10" cy="74" r="4"/></g>')],
+  ['fuzer', 'n', 'Virágfüzér', 27, [[24, 82, '#ff7ac0'], [35, 88, '#fff'], [50, 91, '#ffd23f'], [65, 88, '#fff'], [76, 82, '#ff7ac0']].map(([x, y, f]) => flow(x, y, .17, f, '#f08a00')).join('')],
+  ['szalma', 'h', 'Szalmakalap', 28, '<ellipse cx="50" cy="31" rx="45" ry="9" fill="#e9b949"/><path d="M27 29C27 8 38 6 50 6s23 2 23 23q-23 7-46 0Z" fill="#f6d06a"/><path d="M27 23q23 7 46 0v7q-23 7-46 0Z" fill="#d4225f"/>'],
+  ['unikornis', 'h', 'Unikornis\u00adszarv', 30, '<path d="M50-8L60 27q-10 5-20 0Z" fill="#ffd23f"/><path d="M46 8l9 4M43 17l14 5" stroke="#e08a00" stroke-width="3"/><path d="M39 28c-14-6-20 2-22 14 8-6 12-2 18-6ZM61 28c14-6 20 2 22 14-8-6-12-2-18-6Z" fill="#ff8ac0"/><path d="M41 30q9 5 18 0l-3 8H44Z" fill="#9b6cf0"/>'],
+  ['bajusz', 'a', 'Pödrött bajusz', 32, both('<path d="M50 74c-5-5-12-3-15 1-3 3-7 3-10-1 0 8 8 11 14 9 6-1 10-4 11-7Z" fill="#3a1d10"/>')],
+  ['beka', 'h', 'Békasapka', 34, '<path d="M18 36C18 12 34 6 50 6s32 6 32 30q-32 9-64 0Z" fill="#4fae4a"/><path d="M36 27q14 8 28 0" stroke="#1f5e2a" stroke-width="3" fill="none" stroke-linecap="round"/>' + both('<circle cx="32" cy="6" r="10" fill="#4fae4a"/><circle cx="32" cy="5" r="6.500" fill="#fff"/><circle cx="33" cy="6" r="3.500" fill="#17351f"/>')],
+  ['fejhallgato', 'h', 'Fejhallgató', 36, '<path d="M18 50C16 8 84 8 82 50" fill="none" stroke="#3b2a78" stroke-width="6"/><rect x="10" y="42" width="15" height="24" rx="7" fill="#7b4ee0"/><rect x="75" y="42" width="15" height="24" rx="7" fill="#7b4ee0"/>'],
+  ['erem', 'n', 'Aranyérem', 38, '<path d="M34 78L48 92M66 78L52 92" stroke="#2f6fd0" stroke-width="6"/><circle cx="50" cy="93" r="8.500" fill="#ffc928" stroke="#c98a00" stroke-width="2"/>' + star(50, 93, 5, '#fff7d0')],
+  ['mikulas', 'h', 'Mikulássapka', 40, '<path d="M22 32C24 6 44-4 62-2 82 0 94 14 95 30 84 20 80 20 78 32Z" fill="#d4222f"/><rect x="16" y="28" width="68" height="11" rx="5.500" fill="#fff"/><circle cx="95" cy="33" r="7" fill="#fff"/>'],
+  ['szemkoto', 'e', 'Szemkötő', 42, '<path d="M14 44L86 66" stroke="#1c1c28" stroke-width="3.500"/><path d="M27 52q13-4 21 6-1 13-10 13-11-1-11-19Z" fill="#1c1c28"/>'],
+  ['gomba', 'h', 'Gombakalap', 45, '<path d="M12 34C12 8 34 2 50 2s38 6 38 32q-38 11-76 0Z" fill="#d8262a"/><g fill="#fff"><ellipse cx="34" cy="16" rx="7" ry="5.500"/><ellipse cx="60" cy="12" rx="7" ry="5"/><ellipse cx="74" cy="26" rx="6" ry="5"/><ellipse cx="48" cy="28" rx="6" ry="4.500"/><ellipse cx="22" cy="29" rx="5" ry="4"/></g>'],
+  ['sarkany', 'b', 'Sárkány\u00adszárny', 48, both('<path d="M32 58L6 8Q-6 18-12 40q8-3 11 4-7 4-9 14 9-3 13 5-5 3-7 9 18 2 36-6Z" fill="#2f9e6b" stroke="#17603f" stroke-width="2.500" stroke-linejoin="round"/><path d="M6 10L0 42M7 14L4 62" stroke="#17603f" stroke-width="2"/>')],
+  ['szakacs', 'h', 'Szakács\u00adsapka', 51, '<g fill="#fff" stroke="#d6dde2" stroke-width="2"><circle cx="32" cy="10" r="12"/><circle cx="68" cy="10" r="12"/><circle cx="50" cy="4" r="14"/></g><path d="M28 14h44v18q-22 7-44 0Z" fill="#fff"/><path d="M28 27q22 7 44 0v6q-22 7-44 0Z" fill="#d6dde2"/>'],
+  ['varazslo', 'h', 'Varázsló\u00adsüveg', 55, '<path d="M24 32L52-6 76 32q-26 8-52 0Z" fill="#4b2fa8"/><ellipse cx="50" cy="32" rx="40" ry="7" fill="#37207f"/><path d="M46 14l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5ZM60 20l1.500 3 3 .5-2 2 .5 3-3-1.500-3 1.500.5-3-2-2 3-.5Z" fill="#ffd23f"/>'],
+  ['kaloz', 'h', 'Kalózkalap', 60, '<path d="M8 32C14 26 20 6 50 6s36 20 42 26q-42 12-84 0Z" fill="#22222c"/><path d="M10 32q40 11 80 0" stroke="#ffc928" stroke-width="3" fill="none"/><circle cx="50" cy="19" r="7" fill="#fff"/><rect x="46" y="23" width="8" height="6" rx="2" fill="#fff"/><circle cx="47.500" cy="19" r="1.800"/><circle cx="52.500" cy="19" r="1.800"/>'],
+  ['bukosisak', 'h', 'Bukósisak', 65, '<path d="M13 54C10 14 32 5 50 5s40 9 37 49l-10 2C78 40 66 36 50 36S22 40 23 56Z" fill="#e4491b"/><path d="M43 5.500h14L56 36H44Z" fill="#fff"/><path d="M22 47q28-20 56 0" fill="none" stroke="#1c2a33" stroke-width="5"/>']];
+const COLORS = [['#a86f42', '#6d4123', 'Barna'], ['#d9a441', '#9a6414', 'Mézszínű'], ['#a9b0b8', '#626b75', 'Ezüst'], ['#f08cb4', '#b23f72', 'Rózsaszín'], ['#a184dd', '#5f3fa6', 'Lila'], ['#5c3a2a', '#321c12', 'Csoki'], ['#f2ede4', '#b9ad9c', 'Hófehér'], ['#f0803c', '#a8430f', 'Narancs'], ['#7fd6b4', '#2c8a67', 'Menta'], ['#d8435a', '#7c1226', 'Cseresznye'], ['#ff8a5c', '#7b2fd0', 'Naplemente'], ['', '', 'Szivárvány']];
 const sym = (id, s) => `<symbol id="${id}" viewBox="0 0 100 100" overflow="visible">${s}</symbol>`;
-$('defs').innerHTML = MOTIF.map((m, i) => sym('m' + i, m)).join('') + Object.entries(FACE).map(([k, f]) => sym('h-' + k, BODY + f)).join('') + WEAR.map((w, i) => sym('a' + i, w[2])).join('')
+$('defs').innerHTML = MOTIF.map((m, i) => sym('m' + i, m)).join('') + Object.entries(FACE).map(([k, f]) => sym('h-' + k, BODY + f) + sym('f-' + k, FRONT + f)).join('') + sym('bk', BACKP) + sym('bkr', RAINBOW) + WEAR.map(w => sym('a-' + w[0], w[4])).join('')
   + sym('tw', '<g fill="none" stroke="#2b1a0c" stroke-opacity=".55" stroke-linecap="round"><path d="M31 33L69 70M68 31L33 70" stroke-width="15"/><path d="M40 42l-1-11M60 61l10-1M60 40l10 3" stroke-width="11"/></g><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M31 33L69 70M68 31L33 70" stroke-width="9"/><path d="M40 42l-1-11M60 61l10-1M60 40l10 3" stroke-width="5"/></g>')
   + sym('fl', petals(6, 24, 19, 14, '#f58fc0') + '<circle cx="50" cy="50" r="15" fill="#fff3b0"/>') + sym('flg', petals(8, 26, 19, 12, '#ffb400') + '<circle cx="50" cy="50" r="16" fill="#a85b00"/>');
 const APPLE = '<ellipse cx="50" cy="90" rx="24" ry="4" fill="#000" opacity=".2"/><path d="M50 34C36 22 14 28 14 54c0 22 16 36 27 36 4 0 6-2 9-2s5 2 9 2c11 0 27-14 27-36 0-26-22-32-36-20Z" fill="#d8262a" stroke="#fff" stroke-width="5" paint-order="stroke"/><path d="M26 44q5-8 13-8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"/>',
   STEM = '<path d="M50 36q-1-12 6-20" stroke="#5b3a1e" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M57 24c4-13 18-15 26-12-4 12-15 17-26 12Z" fill="#2f8a3f"/>';
 $('defs').innerHTML += sym('ap', APPLE + STEM) + sym('apb', APPLE + '<path d="M90 36c-9-3-15 2-15 9-8 0-11 7-8 13-6 4-4 13 3 15 1 6 8 9 14 6 6-9 10-30 6-43Z" fill="#fff3cf"/>' + STEM);
-const col = p => `--sp1:${COLORS[p.col][0]};--sp2:${COLORS[p.col][1]}`;
-const hog = (p, face = 'ok') => `<g style="${col(p)}"><use href="#h-${face}" class="f" width="100" height="100"/><use href="#a${p.hat}" width="100" height="100"/></g>`;
-const hogSvg = (p, face, vb = '0 -8 100 106') => `<svg viewBox="${vb}" aria-hidden="true">${hog(p, face)}</svg>`;
+const OLD = [null, 'masni', 'koszoru', 'sal', 'eper', 'szemuveg', 'telisapka', 'szalma', 'fejhallgato', 'gomba', 'varazslo', 'korona', 'bukosisak', 'unikornis'];   // 1.1 előtti mentések ruhái
+const item = id => WEAR.find(w => w[0] === id);
+const outfit = p => { if (p.w) return p.w; const o = item(OLD[p.hat]); return o ? { [o[1]]: o[0] } : {}; };
+const hog = (p, face = 'ok') => { const w = outfit(p), u = (id, c = '') => `<use href="#${id}" ${c} width="100" height="100"/>`, it = k => w[k] && item(w[k]) ? u('a-' + w[k]) : '', c = COLORS[p.col] || COLORS[0];
+  return `<g style="--sp1:${c[0]};--sp2:${c[1]}">${it('b')}${u(c[0] ? 'bk' : 'bkr')}${u('f-' + face, 'class="f"')}${it('a')}${it('e')}${it('n')}${it('h')}${it('k')}</g>`; };
+const hogSvg = (p, face, vb = '-10 -14 120 114') => `<svg viewBox="${vb}" aria-hidden="true">${hog(p, face)}</svg>`;
 
 const openD = id => { const d = $(id); d.showModal(); d.scrollTop = 0; };
 
 /* ---------- Mentés ---------- */
 const KEY = 'sundoku-v1', WIP = 'sundoku-wip-v1';
-const newP = (id, name) => ({ id, name, t: 0, hat: 1, col: 0, auto: 1, warn: 0, done: {}, end: {}, seen: 0 });
+const newP = (id, name) => ({ id, name, t: 0, hat: 1, w: null, col: 0, auto: 1, warn: 0, done: {}, end: {}, seen: 0 });
 let S = { players: [newP('p1', '1. játékos')], gone: {} }, D = { cur: 'p1', sound: 1, wip: {} };
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -141,7 +183,7 @@ const sfx = {
   win: () => { [0, 2, 3, 5, 3, 5, 7, 8].forEach((k, i) => { note(PENTA[k], i * .13, .75, .42); if (i % 2 === 0) note(PENTA[k] / 2, i * .13, .9, .25, 'triangle', 0, 0); }); [5, 7, 8].forEach(k => note(PENTA[k], 1.12, 1.4, .25)); }
 };
 // minden gombnyomás ad egy kis hangot; ahol külön hang szól, ott nem
-document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#tools,#win,#dcol,#dwear,#plist,#slist') && b.id !== 'snd') sfx.tap(); });
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#tools,#win,#dwear,#plist,#slist') && b.id !== 'snd' && b.id !== 'drnd') sfx.tap(); });
 
 /* ---------- Pályák ---------- */
 const WORLDS = [['Tanulókert', 'Pici kertek, itt minden kiderül.'], ['Virágoskert', '6 süni, bemelegítés az agynak.'], ['Gyümölcsös', '7 süni, itt már figyelni kell.'], ['Erdőszél', '8 süni, igazi fejtörők.'], ['Varázserdő', '9 süni, a legravaszabb kertek.'], ['Almáskert', 'Új szabály: minden alma mellett ül egy süni.']];
@@ -163,7 +205,7 @@ const wipKey = id => me().id + '|' + id;
 /* ---------- Nézetek ---------- */
 let view = 'home', G = null;
 const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-document.querySelectorAll('.back').forEach(b => { b.innerHTML = BACK; b.onclick = () => { if (view === 'game') { tick(); save(); show(G.from); } else show('home'); }; });
+document.querySelectorAll('.back').forEach(b => { b.innerHTML = BACK; b.onclick = () => { if (view === 'game') { tick(); save(); show(G.from); } else if (view === 'dress' && dressFrom === 'game' && G) { show('game'); G.t0 = Date.now(); redress(); fit(); } else show('home'); }; });
 function show(v) {
   document.querySelectorAll('.petal').forEach(e => e.remove());
   view = v; document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
@@ -182,6 +224,7 @@ function home() {
   <g transform="translate(128 134) scale(1.440)"><g class="sway">${hog(p, 'joy')}</g></g>
   <g class="night">${[[60, 190], [120, 170], [290, 180], [350, 170], [250, 270]].map(([x, y]) => `<circle class="glow" cx="${x}" cy="${y}" r="3" fill="#e8ff7a"/>`).join('')}</g>`;
   const nx = nextWorld(p); $('cont').dataset.id = nx || 'e';
+  { const g = giftIn(p); $('dhint').textContent = g ? `Új ruha: ${g} kert` : 'Minden ruha megvan'; }
   $('cont').innerHTML = nx ? `${total(p) ? 'Folytatás' : 'Kezdjük!'}<small>${S.players.length > 1 ? esc(p.name) + ': ' : ''}${level(nx).name}</small>` : 'Végtelen kert<small>Mind a 100 kert kész!</small>';
   for (const [k, n, s] of [['dk', 'Kis kert', '6 süni'], ['dh', 'Nagy kert', '8 süni']]) { const d = p.done[k + '-' + today()]; $(k).innerHTML = n + '<small>' + (d ? 'Kész, ' + clock(d.t) : s) + '</small>'; }
 }
@@ -194,14 +237,36 @@ function worlds() {
 $('wlist').onclick = e => { const b = e.target.closest('[data-id]'); if (b) play(b.dataset.id, 'worlds'); };
 function endless() { const p = me(); $('ehog').innerHTML = hogSvg(p, 'joy'); $('elist').innerHTML = ENDLESS.map(([k, n, s]) => `<button class="btn e${k}" data-k="${k}"><span><b>${n}</b><small>${s}</small></span><em>${p.end[k] ? p.end[k] + ' kész' : 'Kezdjük!'}</em></button>`).join(''); }
 $('elist').onclick = e => { const b = e.target.closest('[data-k]'); if (b) play('e' + b.dataset.k + '-' + (me().end[b.dataset.k] || 0), 'endless'); };
+const has = (p, w) => total(p) >= w[3];
+const nextGift = p => WEAR.filter(w => !has(p, w)).sort((a, b) => a[3] - b[3])[0];
+const giftIn = p => { const n = nextGift(p); return n ? n[3] - total(p) : 0; };
+let tab = 'h', dressFrom = 'home';
+function openDress(from, slot) { if (from === 'game') { tick(); keep(); } dressFrom = from; if (slot) tab = slot; show('dress'); $('dscroll').scrollTop = 0; }
 function dress() {
-  const p = me(), T = total(p);
+  const p = me(), w = outfit(p), g = giftIn(p);
   $('dbig').innerHTML = hogSvg(p, 'joy');
-  $('dcol').innerHTML = COLORS.map((c, i) => `<button data-c="${i}" aria-label="${c[2]}" aria-pressed="${p.col === i}" style="background:${c[0]}"></button>`).join('');
-  $('dwear').innerHTML = WEAR.map(([n, k], i) => `<button data-h="${i}" class="${T < k ? 'no' : ''}" aria-pressed="${p.hat === i}">${hogSvg({ ...p, hat: i })}${n}${T < k ? `<small>${k - T} kert múlva</small>` : ''}</button>`).join('');
+  $('dtabs').innerHTML = SLOTS.map(([k, n]) => `<button data-t="${k}" aria-pressed="${tab === k}">${n}</button>`).join('');
+  const show1 = o => hogSvg({ ...p, w: { [tab]: o[0] } });
+  $('dwear').innerHTML = tab === 'c' ? COLORS.map((c, i) => `<button data-c="${i}" aria-pressed="${p.col === i}">${hogSvg({ ...p, col: i, w: {} })}${c[2]}</button>`).join('')
+    : `<button data-h="" aria-pressed="${!w[tab]}">${hogSvg({ ...p, w: {} })}Semmi</button>` + WEAR.filter(o => o[1] === tab).map(o => { const ok = has(p, o); return `<button data-h="${o[0]}" class="${ok ? '' : 'no'}" aria-pressed="${w[tab] === o[0]}">${show1(o)}${o[2]}${ok ? '' : `<small>${o[3] - total(p)} kert múlva</small>`}</button>`; }).join('');
+  $('dnext').textContent = g ? `${WEAR.filter(o => has(p, o)).length} ruhád van a ${WEAR.length}-ből. A következő ${g} kert múlva jön!` : 'Minden ruha a tiéd!';
 }
-$('dcol').onclick = e => { const b = e.target.closest('[data-c]'); if (b) { me().col = +b.dataset.c; me().t = Date.now(); sfx.mark(); save(); dress(); } };
-$('dwear').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) return; const i = +b.dataset.h; if (total(me()) < WEAR[i][1]) return sfx.off(); me().hat = i; me().t = Date.now(); sfx.hog(i); save(); dress(); };
+function wearIt(change) { const p = me(); change(p); p.t = Date.now(); save(); dress(); const b = $('dbig'); b.classList.remove('hopp'); void b.offsetWidth; b.classList.add('hopp'); }
+$('dtabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; dress(); b.scrollIntoView?.({ block: 'nearest', inline: 'center' }); } };
+$('dwear').onclick = e => {
+  const c = e.target.closest('[data-c]'), b = e.target.closest('[data-h]');
+  if (c) { sfx.hog(+c.dataset.c % 9); wearIt(p => p.col = +c.dataset.c); }
+  else if (b) {
+    const id = b.dataset.h, o = item(id); if (o && !has(me(), o)) { sfx.off(); $('dnext').textContent = `${o[2]}: még ${o[3] - total(me())} kert, és a tiéd!`; return; }
+    const on = id && outfit(me())[tab] !== id; on ? sfx.hog(WEAR.indexOf(o) % 9) : sfx.off();
+    wearIt(p => { const w = { ...outfit(p) }; if (on) w[tab] = id; else delete w[tab]; p.w = w; });   // újabb koppintásra lekerül
+  }
+};
+$('drnd').onclick = () => {
+  sfx.help(); wearIt(p => { const w = {}; for (const [k] of SLOTS) if (k !== 'c') { const l = WEAR.filter(o => o[1] === k && has(p, o)); if (l.length && Math.random() < (k === 'h' ? .95 : .6)) w[k] = l[Math.floor(Math.random() * l.length)][0]; } p.w = w; p.col = Math.floor(Math.random() * COLORS.length); });
+};
+// a táblán ülő sünik is átöltöznek
+function redress() { const p = me(); G.el.forEach((e, k) => { e[1].querySelector('.h').innerHTML = hog(p, G.face[k]); }); [...$('count').children].forEach(e => { e.innerHTML = hog(p); }); $('talk').querySelector('svg')?.replaceChildren(); const t = $('talk').querySelector('svg'); if (t) t.innerHTML = hog(p); }
 
 /* ---------- Játék ---------- */
 const az = w => /^[aáeéiíoóöőuúüű]/i.test(w) ? 'az ' : 'a ', azN = k => (k === 1 || k === 5 ? 'az ' : 'a ') + k + '.', Cap = s => s[0].toUpperCase() + s.slice(1);
@@ -259,7 +324,7 @@ function paint(fresh = -1) {
     const v = G.st[k], isAuto = v === 0 && auto && !P1(k) && H.some(x => G.P.sees[x][k]);
     cls(k, 'mark', v === 1); cls(k, 'auto', isAuto); cls(k, 'hog', v === 2); cls(k, 'new', k === fresh); cls(k, 'ouch', bad.has(k)); cls(k, 'cur', k === G.cur);
     cls(k, 'cause', !!h && h.cause.includes(k)); cls(k, 'bad', !!h && h.bad.includes(k)); cls(k, 'good', !!h && h.good.includes(k));
-    const f = G.won ? 'joy' : bad.has(k) ? 'ouch' : 'ok'; if (G.face[k] !== f) { G.face[k] = f; G.el[k][1].querySelector('.f').setAttribute('href', '#h-' + f); }
+    const f = G.won ? 'joy' : bad.has(k) ? 'ouch' : 'ok'; if (G.face[k] !== f) { G.face[k] = f; G.el[k][1].querySelector('.f').setAttribute('href', '#f-' + f); }
   }
   G.P.units.forEach(u => { if (u.kind === 'apple') G.el[u.i][0].querySelector('.ap').setAttribute('href', u.cells.some(c => G.st[c] === 2) ? '#apb' : '#ap'); });
   $('board').classList.toggle('dim', !!h && !h.soft);
@@ -355,16 +420,16 @@ function win() {
   if (a[0] === 'e') p.end[a[1]] = Math.max(p.end[a[1]] || 0, +G.id.slice(3) + 1);
   else { const o = p.done[G.id]; p.done[G.id] = o ? { t: Math.min(o.t, t), g: Math.max(o.g, g) } : { t, g }; }
   delete D.wip[wipKey(G.id)]; save(); B.classList.add('won'); paint(); setTimeout(sfx.win, 180);
-  const now = total(p), gift = WEAR.findIndex(w => w[1] > before && w[1] <= now);
+  const now = total(p), gift = WEAR.find(w => w[3] > before && w[3] <= now), left = giftIn(p);
   let next = null, lab = 'Következő kert';
   if (a[0] === 'w') { const k = `w${G.L.w}-${G.L.i + 1}`; next = WORLD_LEVELS[G.L.w][G.L.i + 1] ? k : G.L.w < 4 ? `w${G.L.w + 1}-0` : null; if (next && next[1] !== G.id[1]) lab = 'Irány: ' + WORLDS[+next[1]][0]; }
   else if (a[0] === 'e') next = 'e' + a[1] + '-' + (p.end[a[1]]);
   else { const o = (a === 'dk' ? 'dh' : 'dk') + G.id.slice(2); if (!p.done[o]) { next = o; lab = a === 'dk' ? 'Jöhet a nagy kert' : 'Jöhet a kis kert'; } }
   const cheer = ['Mindenki hazatalált!', 'Ez az, remek munka!', 'Boldog az egész kert!', 'Ezt jól kigondoltad!'][now % 4];
-  $('win').innerHTML = `<h2>${cheer}</h2><p>Idő: ${clock(t)}${g ? '. Segítség nélkül, jár az aranyvirág!' : ''}</p>${gift > 0 ? `<button id="gift">${hogSvg({ ...p, hat: gift }, 'joy')}<span>Új ruha: ${WEAR[gift][0]}<br>Felveszem!</span></button>` : ''}<div class="row"><button class="btn" id="wBack">Vissza</button>${next ? `<button class="btn go" id="wNext">${lab}</button>` : '<button class="btn go" id="wHome">Kezdőlap</button>'}</div>`;
+  $('win').innerHTML = `<h2>${cheer}</h2><p>Idő: ${clock(t)}${g ? '. Segítség nélkül, jár az aranyvirág!' : ''}</p>${gift ? `<button id="gift">${hogSvg({ ...p, w: { ...outfit(p), [gift[1]]: gift[0] } }, 'joy')}<span>Új ruhád: ${gift[2]}<br>Felveszem!</span></button>` : left ? `<p>Új ruha ${left} kert múlva.</p>` : ''}<div class="row"><button class="btn" id="wBack">Vissza</button>${next ? `<button class="btn go" id="wNext">${lab}</button>` : '<button class="btn go" id="wHome">Kezdőlap</button>'}</div>`;
   $('play').hidden = true; $('win').hidden = false;
   $('wBack').onclick = () => show(G.from); if (next) $('wNext').onclick = () => play(next, G.from); else $('wHome').onclick = () => show('home');
-  if (gift > 0) $('gift').onclick = () => { p.hat = gift; p.t = Date.now(); save(); sfx.hog(5); B.querySelectorAll('.h>g use:last-child').forEach(u => u.setAttribute('href', '#a' + gift)); $('gift').querySelector('span').textContent = 'Jól áll neki!'; };
+  if (gift) $('gift').onclick = () => { if (outfit(p)[gift[1]] === gift[0]) return openDress('game', gift[1]); p.w = { ...outfit(p), [gift[1]]: gift[0] }; p.t = Date.now(); save(); sfx.hog(5); redress(); $('gift').querySelector('span').innerHTML = 'Jól áll neki!<br>Öltöztetem tovább'; };
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) for (let i = 0; i < 16; i++) { const d = document.createElement('div'); d.className = 'petal'; d.style.left = (i * 6.1 + 1) + 'vw'; d.style.animationDelay = (i * 7 % 16) * .09 + 's'; d.innerHTML = `<svg viewBox="0 0 100 100"><use href="#${i % 3 ? 'fl' : 'flg'}"/></svg>`; document.body.append(d); setTimeout(() => d.remove(), 5200); }
 }
 
@@ -414,7 +479,7 @@ $('addF').onsubmit = e => {
 };
 $('cont').onclick = () => $('cont').dataset.id === 'e' ? show('endless') : play($('cont').dataset.id, 'home');
 $('dk').onclick = () => play('dk-' + today(), 'home'); $('dh').onclick = () => play('dh-' + today(), 'home');
-$('toWorlds').onclick = () => show('worlds'); $('toApple').onclick = () => { const n = nextIn(me(), 5); n ? play(n, 'home') : show('worlds'); }; $('toEndless').onclick = () => show('endless'); $('toDress').onclick = () => show('dress');
+$('toWorlds').onclick = () => show('worlds'); $('toApple').onclick = () => { const n = nextIn(me(), 5); n ? play(n, 'home') : show('worlds'); }; $('toEndless').onclick = () => show('endless'); $('toDress').onclick = () => openDress('home'); $('sceneSvg').onclick = e => { if (e.target.closest('.sway')) { sfx.hog(4); openDress('home'); } }; $('gdress').onclick = () => openDress('game'); $('talk').onclick = e => { if (e.target.closest('svg')) { sfx.tap(); openDress('game'); } };
 document.addEventListener('visibilitychange', () => { if (!G || G.won) return; if (document.hidden) { const d = (Date.now() - G.t0) / 1000; if (view === 'game' && d < 120) G.sec += d; keep(); } G.t0 = Date.now(); if (!document.hidden && view === 'home') home(); });
 
 /* ---------- Indulás ---------- */

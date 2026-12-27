@@ -61,9 +61,9 @@ svg{display:block}[hidden]{display:none!important}
 .daily p{font-size:15px;color:var(--soft);line-height:1.25}.daily h3{font-size:19px;line-height:1.2}
 .daily div{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .daily .btn{background:var(--sun);color:#3a2a00;box-shadow:0 4px 0 #c99a10;flex-direction:column;gap:0;line-height:1.15}.daily .btn small{font-weight:500;font-size:14px}
-#toApple span{line-height:1.1;text-align:left}#toApple small{display:block;font-weight:500;font-size:14px}
+#toApple span,#toDress span{line-height:1.1;text-align:left}#toApple small,#toDress small{display:block;font-weight:500;font-size:14px}
 #menu .btn svg{width:34px;height:34px;flex:none}
-.sway{animation:sway 4s ease-in-out infinite;transform-origin:50px 90px}@keyframes sway{50%{transform:rotate(3deg)}}
+.sway{cursor:pointer;animation:sway 4s ease-in-out infinite;transform-origin:50px 90px}@keyframes sway{50%{transform:rotate(3deg)}}
 .glow{animation:glow 3s ease-in-out infinite}.glow:nth-child(2n){animation-delay:1.3s}@keyframes glow{50%{opacity:.15}}
 .night{opacity:0}@media(prefers-color-scheme:dark){.night{opacity:1}.day{opacity:0}}
 :root[data-theme=dark] .night{opacity:1}:root[data-theme=dark] .day{opacity:0}:root[data-theme=light] .night{opacity:0}:root[data-theme=light] .day{opacity:1}
@@ -79,7 +79,7 @@ svg{display:block}[hidden]{display:none!important}
   <button class="btn go wide" id="cont"></button>
   <section class="daily wide"><h3>Mai kert</h3><p>Ma mindenki ugyanezt kapja. Ki lesz ügyesebb?</p><div><button class="btn" id="dk"></button><button class="btn" id="dh"></button></div></section>
   <button class="btn" id="toWorlds"><svg viewBox="0 0 100 100"><use href="#m2"/></svg>Kertek</button>
-  <button class="btn" id="toDress"><svg viewBox="16 -4 68 48"><use href="#a4" width="100" height="100"/></svg>Öltöztető</button>
+  <button class="btn" id="toDress"><svg viewBox="16 -4 68 48"><use href="#a-eper" width="100" height="100"/></svg><span>Öltöztető<small id="dhint"></small></span></button>
   <button class="btn" id="toApple"><svg viewBox="0 0 100 100"><use href="#ap"/></svg><span>Almáskert<small>Új szabály!</small></span></button>
   <button class="btn" id="toEndless">Végtelen kert</button>
   <button class="btn wide" id="toWho">Játékosok, új játék</button>
@@ -106,13 +106,17 @@ svg{display:block}[hidden]{display:none!important}
 <section id="endless" class="view"><div class="bar wrap"><button class="ico back" aria-label="Vissza"></button><h2>Végtelen kert</h2></div><div class="wrap"><p>Ha elfogytak a kertek, itt mindig vár egy újabb.</p></div><div class="wrap pick" id="elist"></div><div id="ehog"></div></section>
 
 <style>
-#dress .big{width:min(56vw,250px);margin:0 auto}
-.chips{display:flex;gap:10px;justify-content:center;margin:8px 0 14px}.chips button{width:44px;height:44px;border-radius:50%;border:4px solid var(--card)}.chips button[aria-pressed=true]{border-color:var(--berry)}
-.wear{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:12px;padding-bottom:26px}
-.wear button{background:var(--card);border-radius:18px;padding:8px 6px 10px;font-weight:700;font-size:14px;line-height:1.15;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;gap:4px}
-.wear button svg{width:62px;height:62px}.wear button[aria-pressed=true]{border-color:var(--berry)}.wear .no svg{opacity:.42;filter:grayscale(1)}.wear small{font-weight:500;font-size:13px}
+#dress{overflow:hidden}#dtop{flex:none}#dbig{width:min(48vw,28vh,240px);margin:0 auto}#dbig svg{width:100%}.hopp{animation:hopp .4s}@keyframes hopp{40%{transform:translateY(-10px) scale(1.05)}}
+#dnext{text-align:center;font-size:15px;line-height:1.25;color:var(--soft);min-height:20px}
+#dtabs{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;padding:10px 16px;max-width:620px;margin:0 auto}#dtabs button{background:var(--card);border-radius:14px;font-weight:700;font-size:15px;min-width:0}#dtabs button[aria-pressed=true]{background:var(--berry);color:#fff}
+svg[viewBox^="-10"]{overflow:visible}
+#dscroll{flex:1;overflow:auto;overscroll-behavior:contain}
+.wear{display:grid;grid-template-columns:repeat(auto-fill,minmax(94px,1fr));gap:12px;padding-block:4px 26px}
+.wear button{background:var(--card);border-radius:18px;padding:6px 4px 10px;font-weight:700;font-size:14px;line-height:1.15;border:3px solid transparent;display:flex;flex-direction:column;align-items:center;gap:3px}
+.wear button svg{width:74px;height:70px}.wear button[aria-pressed=true]{border-color:var(--berry)}.wear .no svg{opacity:.45;filter:grayscale(1)}.wear small{font-weight:500;font-size:13px}
+#drnd{background:var(--sun);color:#3a2a00;border-radius:22px;padding:0 14px;font-weight:700;font-size:15px}
 </style>
-<section id="dress" class="view"><div class="bar wrap"><button class="ico back" aria-label="Vissza"></button><h2>Öltöztető</h2></div><div class="wrap"><div class="big" id="dbig"></div><div class="chips" id="dcol"></div><div class="wear" id="dwear"></div></div></section>
+<section id="dress" class="view"><div id="dtop"><div class="bar wrap"><button class="ico back" aria-label="Vissza"></button><h2>Öltöztető</h2><button id="drnd">Meglepetés!</button></div><div id="dbig"></div><p id="dnext" class="wrap" aria-live="polite"></p><div id="dtabs"></div></div><div id="dscroll"><div class="wrap wear" id="dwear"></div></div></section>
 
 <style>
 #game{overflow:hidden}
@@ -140,7 +144,7 @@ svg{display:block}[hidden]{display:none!important}
 @media(min-width:760px) and (max-height:620px){#game{padding-inline:4vw}}
 </style>
 <section id="game" class="view">
- <div class="bar wrap"><button class="ico back" aria-label="Vissza"></button><h2 id="gname"></h2><button class="ico" id="snd" aria-label="Hang"></button><button class="ico" id="rulesB" aria-label="Szabályok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8.5a3.6 3.6 0 1 1 5.2 3.3c-1.2.6-1.7 1.3-1.7 2.7M12 19v.2"/></svg></button></div>
+ <div class="bar wrap"><button class="ico back" aria-label="Vissza"></button><h2 id="gname"></h2><button class="ico" id="gdress" aria-label="Öltöztető"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"><path d="M8.500 4L3 7.500l2 4L7 10.500V20h10v-9.500l2 1 2-4L15.500 4a3.500 3.500 0 0 1-7 0Z"/></svg></button><button class="ico" id="snd" aria-label="Hang"></button><button class="ico" id="rulesB" aria-label="Szabályok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M8.5 8.5a3.6 3.6 0 1 1 5.2 3.3c-1.2.6-1.7 1.3-1.7 2.7M12 19v.2"/></svg></button></div>
  <div id="count" aria-hidden="true"></div>
  <div id="stage"><div id="board" tabindex="0" role="application" aria-label="Játéktábla. Nyilakkal mozogsz, szóközzel jelölsz vagy sünit teszel."></div></div>
  <div id="foot">
@@ -165,7 +169,7 @@ dialog h2{margin-bottom:12px}dialog .btn.go{width:100%;margin-top:16px;position:
 .add{display:flex;gap:8px;margin-top:6px}.add input{flex:1;font:inherit;font-size:17px;border:3px solid var(--line);border-radius:14px;padding:6px 12px;background:var(--bg);color:var(--ink);min-height:50px}
 </style>
 <dialog id="dRules" aria-label="Szabályok"><h2>Hogyan lakjanak a sünik?</h2><div class="rules" id="rlist"></div><p class="how"><b>Koppints egyet:</b> ágacska, ide biztosan nem ül süni. <b>Koppints még egyet:</b> süni. Harmadszorra újra üres. Ujjhúzással több ágacskát is letehetsz.</p><button class="btn go close">Értem, játsszunk!</button></dialog>
-<dialog id="dSet" aria-label="Beállítások"><h2>Beállítások</h2><div id="slist"></div><button class="btn" id="share">Elküldöm valakinek</button><p class="tip" id="inst">Legyen ikonja a telefonodon! iPhone-on Safariban: Megosztás, majd Főképernyőhöz adás. Androidon Chrome-ban: menü, majd Alkalmazás telepítése.</p><p class="tip">A haladás ezen a telefonon marad, a játék semmit nem küld el. Verzió: 1.1.0</p><button class="btn go close">Kész</button></dialog>
+<dialog id="dSet" aria-label="Beállítások"><h2>Beállítások</h2><div id="slist"></div><button class="btn" id="share">Elküldöm valakinek</button><p class="tip" id="inst">Legyen ikonja a telefonodon! iPhone-on Safariban: Megosztás, majd Főképernyőhöz adás. Androidon Chrome-ban: menü, majd Alkalmazás telepítése.</p><p class="tip">A haladás ezen a telefonon marad, a játék semmit nem küld el. Verzió: 1.2.0</p><button class="btn go close">Kész</button></dialog>
 <dialog id="dWho" aria-label="Ki játszik?"><h2>Ki játszik?</h2><p class="note">Mindenkinek külön mentése van. A régi akkor is megmarad, ha valaki elölről kezdi.</p><div id="plist"></div><p id="addT"></p><form class="add" id="addF"><input id="addN" maxlength="14" placeholder="Név" autocomplete="off" aria-label="Név"><button class="btn" id="addB">Hozzáadom</button></form><button class="btn go close">Kész</button></dialog>
 
 <script src="engine.js"></script>
