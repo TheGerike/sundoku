@@ -81,7 +81,16 @@ const WEAR = [
   ['szakacs', 'h', 'Szakács\u00adsapka', 51, '<g fill="#fff" stroke="#d6dde2" stroke-width="2"><circle cx="32" cy="10" r="12"/><circle cx="68" cy="10" r="12"/><circle cx="50" cy="4" r="14"/></g><path d="M28 14h44v18q-22 7-44 0Z" fill="#fff"/><path d="M28 27q22 7 44 0v6q-22 7-44 0Z" fill="#d6dde2"/>'],
   ['varazslo', 'h', 'Varázsló\u00adsüveg', 55, '<path d="M24 32L52-6 76 32q-26 8-52 0Z" fill="#4b2fa8"/><ellipse cx="50" cy="32" rx="40" ry="7" fill="#37207f"/><path d="M46 14l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5ZM60 20l1.500 3 3 .5-2 2 .5 3-3-1.500-3 1.500.5-3-2-2 3-.5Z" fill="#ffd23f"/>'],
   ['kaloz', 'h', 'Kalózkalap', 60, '<path d="M8 32C14 26 20 6 50 6s36 20 42 26q-42 12-84 0Z" fill="#22222c"/><path d="M10 32q40 11 80 0" stroke="#ffc928" stroke-width="3" fill="none"/><circle cx="50" cy="19" r="7" fill="#fff"/><rect x="46" y="23" width="8" height="6" rx="2" fill="#fff"/><circle cx="47.500" cy="19" r="1.800"/><circle cx="52.500" cy="19" r="1.800"/>'],
-  ['bukosisak', 'h', 'Bukósisak', 65, '<path d="M13 54C10 14 32 5 50 5s40 9 37 49l-10 2C78 40 66 36 50 36S22 40 23 56Z" fill="#e4491b"/><path d="M43 5.500h14L56 36H44Z" fill="#fff"/><path d="M22 47q28-20 56 0" fill="none" stroke="#1c2a33" stroke-width="5"/>']];
+  ['bukosisak', 'h', 'Bukósisak', 65, '<path d="M13 54C10 14 32 5 50 5s40 9 37 49l-10 2C78 40 66 36 50 36S22 40 23 56Z" fill="#e4491b"/><path d="M43 5.500h14L56 36H44Z" fill="#fff"/><path d="M22 47q28-20 56 0" fill="none" stroke="#1c2a33" stroke-width="5"/>'],
+  // Csak jótettért: a hatodik adat, hányadik jótett után jár
+  ['level', 'h', 'Levélkorona', 0, [[14, 38, -62], [18, 26, -48], [26, 16, -32], [37, 10, -14]].map(([x, y, a]) => both(`<path transform="translate(${x} ${y}) rotate(${a})" d="M0 9C-8 4-7-7 0-11 7-7 8 4 0 9Z" fill="#4fae4a" stroke="#2c7a34" stroke-width="1.500"/>`)).join('') + '<circle cx="50" cy="9" r="4.500" fill="#e5383b"/>', 1],
+  ['madar', 'k', 'Kismadár', 0, '<path d="M72 74q14-6 30-2" stroke="#7a4a22" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M80 62c0-12 8-19 17-18 7 1 10 6 10 11 0 10-9 16-18 16-5 0-9-4-9-9Z" fill="#3f9ee8"/><path d="M84 66c6 4 14 2 18-5-4-4-14-4-18 5Z" fill="#ffd9a0"/><path d="M106 51l8 2-7 4Z" fill="#ff9f1c"/><circle cx="101" cy="51" r="2.200" fill="#17202a"/><path d="M82 64l-12 4 10-10Z" fill="#2b78b8"/>', 2],
+  ['szivnyak', 'n', 'Szívmedál', 0, '<path d="M26 80q24 16 48 0" stroke="#ffc928" stroke-width="3" fill="none"/>' + heart(50, 92, 1.05, '#ff2f74'), 4],
+  ['fold', 'k', 'Földgolyó', 0, '<circle cx="93" cy="66" r="15" fill="#3f8fe0"/><path d="M83 58c4-6 12-7 14-3 1 4-5 4-6 8-1 3-7 2-8-5ZM95 68c5-3 11 0 10 4-2 5-7 7-9 5-3-2-3-7-1-9Z" fill="#4fb35a"/><path d="M83 57q3-4 7-5" stroke="#fff" stroke-width="2.500" stroke-linecap="round" fill="none" opacity=".7"/>' + PAW, 6],
+  ['nap', 'b', 'Napsugár', 0, Array.from({ length: 16 }, (_, i) => `<path transform="rotate(${i * 22.5} 50 50)" d="M44 8L50-${i % 2 ? 6 : 13} 56 8Z" fill="${i % 2 ? '#ffb400' : '#ffd23f'}"/>`).join('') + '<circle cx="50" cy="50" r="46" fill="#ffe27a"/>', 9],
+  ['szivarc', 'a', 'Szivárványarc', 0, both([['#e5383b', 0], ['#ffd23f', 3.5], ['#3fb950', 7], ['#4d8df5', 10.5]].map(([c, d]) => `<path d="M${22 + d} 76a${13 - d} ${13 - d} 0 0 1 ${26 - 2 * d} 0" transform="translate(4.7 18) scale(.75)" stroke="${c}" stroke-width="2.800" fill="none"/>`).join('')), 12],
+  ['feszek', 'h', 'Madárfészek', 0, '<g fill="#e8f3ff" stroke="#b9d3ea" stroke-width="1.500"><ellipse cx="38" cy="13" rx="8" ry="10"/><ellipse cx="62" cy="13" rx="8" ry="10"/><ellipse cx="50" cy="10" rx="8.500" ry="11"/></g><path d="M20 18q30 12 60 0-1 20-30 20T20 18Z" fill="#9a6a38"/><path d="M22 23q28 12 56 0M26 30q24 8 48 0M18 20l-6-5M82 20l7-4M30 34l-7 4" stroke="#6b4520" stroke-width="2.500" fill="none" stroke-linecap="round"/>', 16],
+  ['tunder', 'b', 'Tündérszárny', 0, both('<path d="M32 52C22 8-8-6-11 18c0 18 16 32 43 34Z" fill="#7ff0d4" stroke="#fff" stroke-width="2"/><path d="M32 54C8 54-12 70-6 86c6 12 28 6 40-24Z" fill="#b9a4ff" stroke="#fff" stroke-width="2"/>' + star(4, 22, 5, '#fff') + star(8, 74, 4, '#fff')), 20]];
 const QEVERY = 20;   // ennyi jó kvízválaszonként is jár egy ruha
 const EVERY = 5;   // ennyi megoldott kertenként jár egy véletlen ruha
 const COLORS = [['#a86f42', '#6d4123', 'Barna'], ['#d9a441', '#9a6414', 'Mézszínű'], ['#a9b0b8', '#626b75', 'Ezüst'], ['#f08cb4', '#b23f72', 'Rózsaszín'], ['#a184dd', '#5f3fa6', 'Lila'], ['#5c3a2a', '#321c12', 'Csoki'], ['#f2ede4', '#b9ad9c', 'Hófehér'], ['#f0803c', '#a8430f', 'Narancs'], ['#7fd6b4', '#2c8a67', 'Menta'], ['#d8435a', '#7c1226', 'Cseresznye'], ['#ff8a5c', '#7b2fd0', 'Naplemente'], ['', '', 'Szivárvány']];
@@ -103,7 +112,7 @@ const openD = id => { const d = $(id); d.tabIndex = -1; d.showModal(); d.focus({
 
 /* ---------- Mentés ---------- */
 const KEY = 'sundoku-v1', WIP = 'sundoku-wip-v1';
-const newP = (id, name) => ({ id, name, t: 0, hat: 1, w: null, own: [], col: 0, auto: 1, warn: 0, done: {}, end: {}, seen: 0, quiz: 1, lvl: 1, qz: 0 });
+const newP = (id, name) => ({ id, name, t: 0, hat: 1, w: null, own: [], col: 0, auto: 1, warn: 0, done: {}, end: {}, seen: 0, quiz: 1, lvl: 1, qz: 0, deeds: [], take: null });
 let S = { players: [newP('p1', '1. játékos')], gone: {} }, D = { cur: 'p1', sound: 1, wip: {} };
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -118,7 +127,7 @@ function merge(a, b) {
     if (!raw || gone[raw.id]) continue;
     const p = { ...newP(raw.id, raw.name), ...raw, own: Array.isArray(raw.own) ? raw.own : legacy(raw) }, q = out.get(p.id);
     if (!q) { out.set(p.id, p); continue; }
-    const m = { ...(p.t > q.t ? p : q), done: { ...q.done }, end: { ...q.end }, seen: Math.max(p.seen, q.seen), qz: Math.max(p.qz, q.qz), own: [...new Set([...q.own, ...p.own])].sort() };
+    const m = { ...(p.t > q.t ? p : q), done: { ...q.done }, end: { ...q.end }, seen: Math.max(p.seen, q.seen), qz: Math.max(p.qz, q.qz), deeds: [...new Map([...q.deeds, ...p.deeds].map(d => [d.k + d.d, d])).values()].sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : a.k < b.k ? -1 : 1), own: [...new Set([...q.own, ...p.own])].sort() };
     for (const [k, v] of Object.entries(p.done)) { const w = m.done[k]; m.done[k] = w ? { t: Math.min(w.t, v.t), g: Math.max(w.g, v.g) } : v; }
     for (const [k, v] of Object.entries(p.end)) m.end[k] = Math.max(m.end[k] || 0, v);
     out.set(p.id, m);
@@ -218,7 +227,7 @@ const sfx = Object.fromEntries(['mark', 'off', 'tap', 'crunch', 'bad', 'help', '
 document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#tools,#win,#dwear,#plist,#slist,.qopts,.gift') && b.id !== 'snd' && b.id !== 'drnd') sfx.tap(); });
 
 /* ---------- Pályák ---------- */
-const WORLDS = [['Tanulókert', 'Pici kertek, itt minden kiderül.'], ['Virágoskert', '6 süni, bemelegítés az agynak.'], ['Gyümölcsös', '7 süni, itt már figyelni kell.'], ['Erdőszél', '8 süni, igazi fejtörők.'], ['Varázserdő', '9 süni, a legravaszabb kertek.'], ['Almáskert', 'Új szabály: minden alma mellett ül egy süni.']];
+const WORLDS = [['Tanulókert', 'Pici kertek, itt minden kiderül.'], ['Virágoskert', '6 süni, bemelegítés az agynak.'], ['Gyümölcsös', '7 süni, itt már figyelni kell.'], ['Erdőszél', '8 süni, igazi fejtörők.'], ['Varázserdő', '9 süni, a legravaszabb kertek.'], ['Almáskert', 'Új szabály: minden alma mellett ül egy süni.'], ['Mesterkert', '9 süni, almák, a legnehezebb fejtörők. Csak bátraknak!']];
 const ENDLESS = [['k', 'Könnyű', '6 süni'], ['m', 'Közepes', '7 süni'], ['h', 'Nehéz', '8 süni'], ['x', 'Agytörő', '9 süni']];
 const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
 const dayNo = s => { const [y, m, d] = s.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 0, 1)) / 864e5); };
@@ -231,17 +240,17 @@ function level(id) {
   return { ...fromPool(a[1], +b * 787 + 5), name: ENDLESS.find(e => e[0] === a[1])[1] + ' ' + (+b + 1) + '.' };
 }
 const nextIn = (p, w) => { const i = WORLD_LEVELS[w].findIndex((_, i) => !p.done[`w${w}-${i}`]); return i < 0 ? null : `w${w}-${i}`; };
-const nextWorld = p => { for (let w = 0; w < 5; w++) for (let i = 0; i < WORLD_LEVELS[w].length; i++) if (!p.done[`w${w}-${i}`]) return `w${w}-${i}`; return null; };
+const nextWorld = p => { for (let w = 0; w < WORLDS.length; w++) for (let i = 0; i < WORLD_LEVELS[w].length; i++) if (!p.done[`w${w}-${i}`]) return `w${w}-${i}`; return null; };
 const wipKey = id => me().id + '|' + id;
 
 /* ---------- Nézetek ---------- */
 let view = 'home', G = null;
 const BACK = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>';
-document.querySelectorAll('.back').forEach(b => { b.innerHTML = BACK; b.onclick = () => { if (view === 'game') { tick(); save(); show(G.from); } else if (view === 'dress' && dressFrom === 'quiz') show('quiz'); else if (view === 'dress' && dressFrom === 'game' && G) { show('game'); G.t0 = Date.now(); redress(); fit(); } else show('home'); }; });
+document.querySelectorAll('.back').forEach(b => { b.innerHTML = BACK; b.onclick = () => { if (view === 'game') { tick(); save(); show(G.from); } else if (view === 'dress' && (dressFrom === 'quiz' || dressFrom === 'deeds')) show(dressFrom); else if (view === 'dress' && dressFrom === 'game' && G) { show('game'); G.t0 = Date.now(); redress(); fit(); } else show('home'); }; });
 function show(v) {
   document.querySelectorAll('.petal').forEach(e => e.remove());
   clearTimeout(qTimer); view = v; document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
-  if (v === 'home') { home(); $('home').scrollTop = 0; } if (v === 'worlds') worlds(); if (v === 'endless') endless(); if (v === 'dress') dress();
+  if (v === 'home') { home(); $('home').scrollTop = 0; } if (v === 'worlds') worlds(); if (v === 'endless') endless(); if (v === 'dress') dress(); if (v === 'deeds') deedsView();
 }
 function home() {
   const p = me();
@@ -257,8 +266,8 @@ function home() {
   <g class="night">${[[60, 190], [120, 170], [290, 180], [350, 170], [250, 270]].map(([x, y]) => `<circle class="glow" cx="${x}" cy="${y}" r="3" fill="#e8ff7a"/>`).join('')}</g>`;
   const nx = nextWorld(p); $('cont').dataset.id = nx || 'e';
   { const g = giftIn(p); $('dhint').textContent = g ? `Ajándék: ${g} kert` : 'Minden ruha megvan'; }
-  $('khint').textContent = qLeftText(p);
-  $('cont').innerHTML = nx ? `${total(p) ? 'Folytatás' : 'Kezdjük!'}<small>${S.players.length > 1 ? esc(p.name) + ': ' : ''}${level(nx).name}</small>` : 'Végtelen kert<small>Mind a 100 kert kész!</small>';
+  $('khint').textContent = qLeftText(p); { const dn = doneNow(p).length, tk = taken(p); $('jhint').textContent = tk ? 'Vállaltad: ' + Deeds.get(tk.k)[2] : dn ? `Ezen a héten ${dn} kész` : 'E heti feladat: válassz egyet!'; }
+  $('cont').innerHTML = nx ? `${total(p) ? 'Folytatás' : 'Kezdjük!'}<small>${S.players.length > 1 ? esc(p.name) + ': ' : ''}${level(nx).name}</small>` : 'Végtelen kert<small>Minden kert kész, bajnok!</small>';
   for (const [k, n, s] of [['dk', 'Kis kert', '6 süni'], ['dh', 'Nagy kert', '8 süni']]) { const d = p.done[k + '-' + today()]; $(k).innerHTML = n + '<small>' + (d ? 'Kész, ' + clock(d.t) : s) + '</small>'; }
 }
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
@@ -270,8 +279,8 @@ function worlds() {
 $('wlist').onclick = e => { const b = e.target.closest('[data-id]'); if (b) play(b.dataset.id, 'worlds'); };
 function endless() { const p = me(); $('ehog').innerHTML = hogSvg(p, 'joy'); $('elist').innerHTML = ENDLESS.map(([k, n, s]) => `<button class="btn e${k}" data-k="${k}"><span><b>${n}</b><small>${s}</small></span><em>${p.end[k] ? p.end[k] + ' kész' : 'Kezdjük!'}</em></button>`).join(''); }
 $('elist').onclick = e => { const b = e.target.closest('[data-k]'); if (b) play('e' + b.dataset.k + '-' + (me().end[b.dataset.k] || 0), 'endless'); };
-const has = (p, w) => !w[3] || p.own.includes(w[0]);
-const missing = p => WEAR.filter(w => !has(p, w));
+const has = (p, w) => w[5] ? p.deeds.length >= w[5] : !w[3] || p.own.includes(w[0]);
+const missing = p => WEAR.filter(w => !w[5] && !has(p, w));   // ami még ajándékdobozból jöhet
 const grant = p => { const l = missing(p), g = l[Math.floor(Math.random() * l.length)]; if (g) { p.own = [...p.own, g[0]].sort(); save(); } return g; };
 // ajándékdoboz: kibontás → felvétel → öltöztető
 function giftBox(btn, p, gift, from) {
@@ -279,7 +288,7 @@ function giftBox(btn, p, gift, from) {
   btn.onclick = () => {
     if (stage === 0) { stage = 1; sound('win'); btn.innerHTML = hogSvg({ ...p, w: { ...outfit(p), [gift[1]]: gift[0] } }, 'joy') + `<span>Új ruhád: ${gift[2]}<br>Felveszem!</span>`; }
     else if (stage === 1) { stage = 2; p.w = { ...outfit(p), [gift[1]]: gift[0] }; p.t = Date.now(); save(); sfx.hog(5); if (from === 'game') redress(); btn.querySelector('span').innerHTML = 'Jól áll neki!<br>Öltöztetem tovább'; }
-    else openDress(from, gift[1]);
+    else { document.querySelectorAll('dialog[open]').forEach(d => d.close()); openDress(from, gift[1]); }
   };
 }
 const giftIn = p => missing(p).length ? EVERY - total(p) % EVERY : 0;
@@ -293,7 +302,7 @@ function dress() {
   const show1 = o => hogSvg({ ...p, w: { [tab]: o[0] } });
   $('dwear').innerHTML = tab === 'c' ? COLORS.map((c, i) => `<button data-c="${i}" aria-pressed="${p.col === i}">${hogSvg({ ...p, col: i, w: {} })}${c[2]}</button>`).join('')
     : `<button data-h="" aria-pressed="${!w[tab]}">${hogSvg({ ...p, w: {} })}Semmi</button>` + WEAR.filter(o => o[1] === tab).map(o => { const ok = has(p, o); return `<button data-h="${o[0]}" class="${ok ? '' : 'no'}" aria-pressed="${w[tab] === o[0]}">${show1(o)}${o[2]}</button>`; }).join('');
-  $('dnext').textContent = g ? `${WEAR.length - missing(p).length} ruhád van a ${WEAR.length}-ből. Ajándék ${g} kert múlva!` : 'Minden ruha a tiéd!';
+  $('dnext').textContent = g ? `${WEAR.filter(o => has(p, o)).length} ruhád van a ${WEAR.length}-ből. Ajándék ${g} kert múlva!` : 'Minden ruha a tiéd!';
 }
 function wearIt(change) { const p = me(); change(p); p.t = Date.now(); save(); dress(); const b = $('dbig'); b.classList.remove('hopp'); void b.offsetWidth; b.classList.add('hopp'); }
 $('dtabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; dress(); b.scrollIntoView?.({ block: 'nearest', inline: 'center' }); } };
@@ -301,7 +310,7 @@ $('dwear').onclick = e => {
   const c = e.target.closest('[data-c]'), b = e.target.closest('[data-h]');
   if (c) { sfx.hog(+c.dataset.c % 9); wearIt(p => p.col = +c.dataset.c); }
   else if (b) {
-    const id = b.dataset.h, o = item(id); if (o && !has(me(), o)) { sfx.off(); $('dnext').textContent = `Ezt ajándékból kaphatod meg. A következő ${giftIn(me())} kert múlva jön!`; return; }
+    const id = b.dataset.h, o = item(id); if (o && !has(me(), o)) { sfx.off(); $('dnext').textContent = o[5] ? `Ezt jótettért kapod, a(z) ${o[5]}. után. Eddig ${me().deeds.length} van.`.replace('a(z)', o[5] === 1 || o[5] === 5 ? 'az' : 'a') : `Ezt ajándékból kaphatod meg. A következő ${giftIn(me())} kert múlva jön!`; return; }
     const on = id && outfit(me())[tab] !== id; on ? sfx.hog(WEAR.indexOf(o) % 9) : sfx.off();
     wearIt(p => { const w = { ...outfit(p) }; if (on) w[tab] = id; else delete w[tab]; p.w = w; });   // újabb koppintásra lekerül
   }
@@ -529,6 +538,38 @@ function quizBreak() {   // ajándék vagy a kör vége
   if (g) giftBox($('kgift'), p, g, 'quiz');
   $('kgo').onclick = () => { if (end) K = { t: K.t, n: 0, good: 0, gift: null }; quizAsk(); }; if (end) $('ktop').onclick = quizHome;
 }
+/* --- Jótett-kártyák: hetente három lap; vállalni kell, megcsinálni, aztán becsületszóra jelezni --- */
+const KIND = { a: ['Állatok és kert', '#7fc4f2', 7], b: ['Bolygónk', '#8fd673', 4], e: ['Emberek', '#f58a9b', 0] }, WAIT = 10 * 60e3;
+let dMsg = '';
+const doneNow = p => { const w = Deeds.week(today()); return p.deeds.filter(d => Deeds.week(d.d) === w).map(d => d.k); };
+const taken = p => p.take && p.take.w === Deeds.week(today()) && !doneNow(p).includes(p.take.k) ? p.take : null;
+const nextDeedWear = p => WEAR.filter(o => o[5] && !has(p, o)).sort((a, b) => a[5] - b[5])[0];
+function deedsView() {
+  const p = me(), dn = doneNow(p), tk = taken(p), nx = nextDeedWear(p), n = p.deeds.length;
+  $('jtop').textContent = dMsg || (n ? `${n} jótettnél tartasz. ${nx ? `Következő ruha: ${nx[2].replace(/\u00ad/g, '')}, még ${nx[5] - n} jótett.` : 'Minden jótett-ruha a tiéd!'}` : 'Válassz egy lapot, csináld meg igazából, és gyere vissza! Az első jótettért már ruha jár.');
+  $('jcards').innerHTML = Deeds.cards(today()).map(c => {
+    const [t, col, m] = KIND[c[1]], ok = dn.includes(c[0]), my = tk?.k === c[0];
+    return `<article class="deed ${ok ? 'ok' : my ? 'my' : ''}" style="--k:${col}"><header><svg viewBox="0 0 100 100" aria-hidden="true"><use href="#${ok ? 'flg' : 'm' + m}"/></svg><span>${t}</span>${c[6] ? '<em>Felnőttel közösen</em>' : ''}</header><h3>${c[2]}</h3><p>${c[3]}</p><p class="whyd">${c[4]}</p>${ok ? '<b class="fin">Megcsináltad!</b>' : my ? `<div class="two"><button class="btn go" data-done="${c[0]}">Megcsináltam!</button><button class="btn" data-drop="1">Mégsem</button></div>` : `<button class="btn" data-take="${c[0]}" ${tk ? 'disabled' : ''}>Vállalom!</button>`}</article>`;
+  }).join('');
+  $('jgarden').innerHTML = n ? p.deeds.map((d, i) => `<button data-i="${i}" aria-label="${Deeds.get(d.k)?.[2] || 'Jótett'}"><svg viewBox="0 0 100 100"><use href="#m${(i * 4 + 7) % 9}"/></svg></button>`).join('') : '<p>Minden jótettedből itt nő egy virág.</p>';
+}
+function deedDone(k) {
+  const p = me(), left = p.take.t + WAIT - Date.now();
+  if (left > 0) { sfx.off(); dMsg = `Hű, de gyors vagy! Előbb csináld meg igazából. ${Math.ceil(left / 60e3)} perc múlva jelezheted.`; deedsView(); $('deeds').scrollTop = 0; return; }
+  $('jq').textContent = Deeds.get(k)[2]; $('jyes').onclick = () => {
+    const before = p.deeds.length; p.deeds = [...p.deeds, { k, d: today() }]; p.take = null; p.t = Date.now(); save(); dMsg = ''; const g = WEAR.find(o => o[5] === before + 1);
+    $('jask').hidden = true; $('jend').hidden = false; sfx.win(); $('jgift').hidden = !g; if (g) giftBox($('jgift'), p, g, 'deeds'); $('jbye').textContent = pickOf(['Ettől ma egy kicsit jobb lett a világ.', 'A sünik büszkék rád!', 'Ez igazi hőstett volt.', 'Köszönjük! Kinyílt egy új virágod.']); deedsView();
+  };
+  $('jask').hidden = false; $('jend').hidden = true; openD('dDeed');
+}
+$('jcards').onclick = e => {
+  const t = e.target.closest('[data-take]'), d = e.target.closest('[data-done]'), x = e.target.closest('[data-drop]'), p = me(); dMsg = '';
+  if (t && !t.disabled) { p.take = { k: t.dataset.take, w: Deeds.week(today()), t: Date.now() }; p.t = Date.now(); save(); sound('hog4'); dMsg = 'Szuper! Tedd le a telefont, csináld meg, és utána gyere vissza.'; deedsView(); $('deeds').scrollTop = 0; }
+  else if (d) deedDone(d.dataset.done); else if (x) { p.take = null; p.t = Date.now(); save(); deedsView(); }
+};
+$('jgarden').onclick = e => { const b = e.target.closest('[data-i]'); if (!b) return; const d = me().deeds[+b.dataset.i], c = Deeds.get(d.k); $('jwhat').textContent = `${d.d.split('-').map(Number).join('. ')}. – ${c ? c[2] : 'Jótett'}`; };
+$('jok').onclick = () => $('dDeed').close();
+$('toDeeds').onclick = () => { dMsg = ''; $('jwhat').textContent = ''; show('deeds'); $('deeds').scrollTop = 0; };
 $('toQuiz').onclick = () => { show('quiz'); quizHome(); };
 $('hint').onclick = askHelp;
 $('undo').onclick = () => { if (G.won || !G.undo.length) return sfx.off(); G.st = [...G.undo.pop()].map(Number); sfx.off(); after(); if (!G.hint && !G.alert) say('Visszaléptünk egyet.'); };
@@ -542,7 +583,7 @@ function win() {
   const now = total(p), gift = Math.floor(now / EVERY) > Math.floor(before / EVERY) ? grant(p) : null;
   const left = giftIn(p);
   let next = null, lab = 'Következő kert';
-  if (a[0] === 'w') { const k = `w${G.L.w}-${G.L.i + 1}`; next = WORLD_LEVELS[G.L.w][G.L.i + 1] ? k : G.L.w < 4 ? `w${G.L.w + 1}-0` : null; if (next && next[1] !== G.id[1]) lab = 'Irány: ' + WORLDS[+next[1]][0]; }
+  if (a[0] === 'w') { const k = `w${G.L.w}-${G.L.i + 1}`; next = WORLD_LEVELS[G.L.w][G.L.i + 1] ? k : G.L.w < WORLDS.length - 1 ? `w${G.L.w + 1}-0` : null; if (next && next[1] !== G.id[1]) lab = 'Irány: ' + WORLDS[+next[1]][0]; }
   else if (a[0] === 'e') next = 'e' + a[1] + '-' + (p.end[a[1]]);
   else { const o = (a === 'dk' ? 'dh' : 'dk') + G.id.slice(2); if (!p.done[o]) { next = o; lab = a === 'dk' ? 'Jöhet a nagy kert' : 'Jöhet a kis kert'; } }
   const cheer = ['Mindenki hazatalált!', 'Ez az, remek munka!', 'Boldog az egész kert!', 'Ezt jól kigondoltad!'][now % 4];
@@ -616,5 +657,5 @@ function start(d) {
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => { if (G && view === 'game') keep(); return { S, D, id: view === 'game' && !G.won ? G.id : null, from: G?.from || 'home' }; });
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
-window.__sun = { get G() { return G; }, get Q() { return Q; }, nudgeHint, get K() { return K; }, get audio() { return { AC, OUT, bank, wav, TUNES }; }, level, play, show, findHint };
+window.__sun = { get G() { return G; }, get Q() { return Q; }, nudgeHint, get K() { return K; }, deedsView, me, get audio() { return { AC, OUT, bank, wav, TUNES }; }, level, play, show, findHint };
 }

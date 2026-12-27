@@ -1016,4 +1016,27 @@ WORLD_LEVELS.push([
   'aaaaaaabaaaaaaabaaacddabccccdeebcfffdeebfffffeeefffggeeehhhggeee|20,26,52',
   'aaabbbbbaabbbbbbaabbbbccaddddddcaeddfggcaeeffggcaehffgggahhggggg|12,27'
 ]);
+/* Mesterkert: 9 süni, almák, a legnehezebb logikai lépések. */
+WORLD_LEVELS.push([
+  'aabbbbcccaaabbccccddddeeccfddddeeeffddddeeeggdddhheegghdhhhiegghhhhhiigghhhhiiigg|12,42,48,64',
+  'aabccccccabbbccccdebbbbbdddeebbbbfffeegbfffffeeggfffffhehgggfffhhhhiiiffhhhhiiiff|12,19,34',
+  'aaaabbcccaaaabccccaaaacccccaddaaceeefddafeeggfffffeeeghhhhieeeghhhhiieeehhhhiieee|11,39,58,60',
+  'aabcccdddaabbcedddabbbeedddbbbeeedddbbeeefdddbgggfffhhggggffiihggggiiiiigggiiiiii|23,29,55',
+  'abbbbccddabbbbccddaaaeeecddaaaeddddfaaaaagfffaaaaagfffhhhgggfffhhhiigfffhhhiigfff|22,55,60',
+  'aabbcccccaabbdccccaadbdcceeaadddeeeeaaddffeeegggfffeeeghhhiieeehhhhhiieehhhhhhhee|13,29,33',
+  'abbbbbbccabdddbcccaaeddbcccaeedffgggaeefffggghhhfggggghhhhiiggghhhhiiggghhhhiiggg|61,67',
+  'aabccddddbabcdddddbbbddddddbbbbbdddebbbbbbeeeffbbeeeeeffgbhheeegggghheieggggggiii|37,39,57,70',
+  'aaaaabbbcaaaaabbbcaaadabbbcaadddeeecfaageeeccfgggcccccffggcccccffgghhcccffghhhiii|10,24,42,60',
+  'aabbccccdaabbbddddaeebbdddfaeebbbfffeeeebbfffeeeeggfffeeehggfffiiihhgfffiiihhhfff|14,25,38,57',
+  'aaabbbcccaaabddcccaaaeedddfaeeeedfffaaeeeffffaaefffffgaaefffggghhiifgggghhhiggggg|19,37,67',
+  'aaaaabcccaaaaabddeaafffbddeaffffbbeeaffffffeeffffggfeehhffgggeehiiiiggeeiiiiiigge|30,43',
+  'aaabbbbbbaaabbbccbaadddeecfgaddeeeffggddddfffggghhffffgghhhffffgghiiffffhhhhiiiff|28,60,67',
+  'aaabbbbbbaaabbbbccadddddcccddddddcccddddddcecfdggdcceefggggeeeeffhiieeeefhhhiieee|15,65',
+  'aaaaabbbcaaaaabbccaaaaaccccaaadaaeccfggddheeefgfddhiiifffffhiiifffffhhiiffffhhhii|10,57,61',
+  'aaaaaabbbaaccdbbbbaeccdbbbbeeccddbbbeeccddddfcccggddffcccgdddffcchhhddiicchhhddii|11,32,49,60',
+  'aaabbbcddaaaabbcddeeebbbcdfgeecccchfgeeecchhfggeccihhhggccciiiigggcciiiigggggiiii|11,46,58,64',
+  'aaabbbbbbaaabbbbbbaabbccbbdeeffcccddefffghhhdeiifgghhgiiifgggggiffffggggfffgggggg|24,64,69',
+  'aaabbccccaaabbdceeaaabbdeeeaaaaddeffggaheeeffghhheeeffihhheefffiiihhffffihhhhffff|43,61,65',
+  'abbccddddaabbcddddabbbcccddabbbbceefbbbbgeeefgbbggeeefggggeeehhiigggeehhiiigghhhh|22,39,56,70'
+]);
 if (typeof module !== "undefined") module.exports = { WORLD_LEVELS, POOLS };
