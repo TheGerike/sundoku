@@ -1001,4 +1001,19 @@ const POOLS = {
   'aabbbccccaabbbbdeeaabbbbdeefagbbbdeefggbbbbbeffbbbbbbbfbbfbbbbbffffbhiiiffffhhiii'
  ]
 };
+/* Almáskert: az ágyások után a | jel mögött az almák kockái. Alma nélkül egyik sem lenne egyértelmű. */
+WORLD_LEVELS.push([
+  'aabbcdacccdacccddeecddccc|18',
+  'aaaabaaabbcdddbceeeeceeee|11,13',
+  'aaaaaaaaabbcaabbbcddbbbcddebbcdeefff|21',
+  'aabbbbaaabccaaccccaddccceedddceeefff|13,28',
+  'abbbccabbbccadddddaaddddeeffddeeefdd|15,19',
+  'abbbccaabbccaabdddeaadddeaddddeaafff|15,28',
+  'aaaaaabaaaaabbccaaaddcccaeedeeeeeedeeeefeegggffee|18,37',
+  'aaabbbbaaabbbbccddbbbccddbbecddddeedddffgedddfgge|12,16,30',
+  'aabbbcdaaaabcdaaaeccdaaaecccaaeeccfageefffggeeeff|11,23,36',
+  'abbcccdabbbbbdaaebbbdeeebbfdggggffdggggffdgggdddd|19,23',
+  'aaaaaaabaaaaaaabaaacddabccccdeebcfffdeebfffffeeefffggeeehhhggeee|20,26,52',
+  'aaabbbbbaabbbbbbaabbbbccaddddddcaeddfggcaeeffggcaehffgggahhggggg|12,27'
+]);
 if (typeof module !== "undefined") module.exports = { WORLD_LEVELS, POOLS };

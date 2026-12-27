@@ -48,6 +48,9 @@ const sym = (id, s) => `<symbol id="${id}" viewBox="0 0 100 100" overflow="visib
 $('defs').innerHTML = MOTIF.map((m, i) => sym('m' + i, m)).join('') + Object.entries(FACE).map(([k, f]) => sym('h-' + k, BODY + f)).join('') + WEAR.map((w, i) => sym('a' + i, w[2])).join('')
   + sym('tw', '<g fill="none" stroke="#2b1a0c" stroke-opacity=".55" stroke-linecap="round"><path d="M31 33L69 70M68 31L33 70" stroke-width="15"/><path d="M40 42l-1-11M60 61l10-1M60 40l10 3" stroke-width="11"/></g><g fill="none" stroke="#fff" stroke-linecap="round"><path d="M31 33L69 70M68 31L33 70" stroke-width="9"/><path d="M40 42l-1-11M60 61l10-1M60 40l10 3" stroke-width="5"/></g>')
   + sym('fl', petals(6, 24, 19, 14, '#f58fc0') + '<circle cx="50" cy="50" r="15" fill="#fff3b0"/>') + sym('flg', petals(8, 26, 19, 12, '#ffb400') + '<circle cx="50" cy="50" r="16" fill="#a85b00"/>');
+const APPLE = '<ellipse cx="50" cy="90" rx="24" ry="4" fill="#000" opacity=".2"/><path d="M50 34C36 22 14 28 14 54c0 22 16 36 27 36 4 0 6-2 9-2s5 2 9 2c11 0 27-14 27-36 0-26-22-32-36-20Z" fill="#d8262a" stroke="#fff" stroke-width="5" paint-order="stroke"/><path d="M26 44q5-8 13-8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"/>',
+  STEM = '<path d="M50 36q-1-12 6-20" stroke="#5b3a1e" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M57 24c4-13 18-15 26-12-4 12-15 17-26 12Z" fill="#2f8a3f"/>';
+$('defs').innerHTML += sym('ap', APPLE + STEM) + sym('apb', APPLE + '<path d="M90 36c-9-3-15 2-15 9-8 0-11 7-8 13-6 4-4 13 3 15 1 6 8 9 14 6 6-9 10-30 6-43Z" fill="#fff3cf"/>' + STEM);
 const col = p => `--sp1:${COLORS[p.col][0]};--sp2:${COLORS[p.col][1]}`;
 const hog = (p, face = 'ok') => `<g style="${col(p)}"><use href="#h-${face}" class="f" width="100" height="100"/><use href="#a${p.hat}" width="100" height="100"/></g>`;
 const hogSvg = (p, face, vb = '0 -8 100 106') => `<svg viewBox="${vb}" aria-hidden="true">${hog(p, face)}</svg>`;
@@ -95,25 +98,53 @@ async function sync() {   // bejelentkezve a haladás a fiókhoz is mentődik; n
 const total = p => Object.keys(p.done).length + Object.values(p.end).reduce((a, b) => a + b, 0);
 
 /* ---------- Hang ---------- */
-let AC = null;
-function tone(f, at = 0, len = .5, vol = .16, type = 'triangle') {
-  if (!D.sound) return;
+let AC = null, OUT = null;
+// iPhone-on a webes hang alapból a némító kapcsolót követi; a 'playback' mód ettől függetlenül megszólal
+function wake() {
+  if (!D.sound) return false;
   try {
-    AC ??= new (window.AudioContext || window.webkitAudioContext)(); if (AC.state === 'suspended') AC.resume();
-    const t = AC.currentTime + at, o = AC.createOscillator(), g = AC.createGain();
-    o.type = type; o.frequency.value = f; g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + .012); g.gain.exponentialRampToValueAtTime(.0001, t + len);
-    o.connect(g).connect(AC.destination); o.start(t); o.stop(t + len + .05);
+    if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
+    if (!AC) {
+      AC = new (window.AudioContext || window.webkitAudioContext)(); OUT = AC.createGain(); OUT.gain.value = .9;
+      const c = AC.createDynamicsCompressor(); OUT.connect(c); c.connect(AC.destination);
+    }
+    if (AC.state !== 'running') AC.resume();   // zárolás vagy hívás után is újraéled
+    return true;
+  } catch { return false; }
+}
+function hush() { try { AC?.suspend(); if (navigator.audioSession) navigator.audioSession.type = 'auto'; } catch {} }
+for (const e of ['touchend', 'pointerup', 'click', 'keydown']) addEventListener(e, wake, true);
+// egy hang: alaphang, rövid csilingelő felhang, opcionális csúszás
+function note(f, at = 0, len = .5, vol = .4, type = 'sine', to = 0, ring = .3) {
+  if (!wake()) return;
+  try {
+    const t = AC.currentTime + at + .005;
+    for (const [m, v, l] of ring ? [[1, vol, len], [3.93, vol * ring, len * .3]] : [[1, vol, len]]) {
+      const o = AC.createOscillator(), g = AC.createGain(); o.type = type; o.frequency.setValueAtTime(f * m, t); if (to) o.frequency.exponentialRampToValueAtTime(to * m, t + l);
+      g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(v, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + l);
+      o.connect(g); g.connect(OUT); o.start(t); o.stop(t + l + .05);
+    }
   } catch {}
 }
-const PENTA = [261.6, 293.7, 329.6, 392, 440, 523.3, 587.3, 659.3, 784];
+function noise(at, len, f, vol) {
+  if (!wake()) return;
+  try {
+    const t = AC.currentTime + at, n = Math.floor(AC.sampleRate * len), b = AC.createBuffer(1, n, AC.sampleRate), d = b.getChannelData(0); for (let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * (1 - i / n) ** 2;
+    const s = AC.createBufferSource(), q = AC.createBiquadFilter(), g = AC.createGain(); s.buffer = b; q.type = 'bandpass'; q.frequency.value = f; q.Q.value = .8; g.gain.value = vol; s.connect(q); q.connect(g); g.connect(OUT); s.start(t);
+  } catch {}
+}
+const PENTA = [523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5, 1568];
 const sfx = {
-  mark: () => tone(900, 0, .06, .05, 'square'), off: () => tone(500, 0, .08, .05), hog: k => { tone(PENTA[k % 9]); tone(PENTA[k % 9] * 2, .03, .35, .06); },
-  bad: () => { tone(170, 0, .22, .16, 'sawtooth'); tone(130, .1, .25, .12, 'sawtooth'); }, help: () => { tone(660, 0, .25, .09); tone(880, .09, .3, .09); },
-  win: () => [0, 2, 4, 5, 4, 5, 7, 8].forEach((k, i) => { tone(PENTA[k], i * .13, .7, .15); if (i % 2 === 0) tone(PENTA[k] / 2, i * .13, .9, .09); })
+  mark: () => note(1100, 0, .07, .28, 'triangle', 620, 0), off: () => note(620, 0, .09, .25, 'triangle', 380, 0), tap: () => note(760, 0, .06, .2, 'triangle', 560, 0),
+  hog: k => { note(PENTA[k % 9], 0, .55, .5); note(PENTA[k % 9] * 1.5, .07, .4, .22); }, crunch: () => [0, .11, .2].forEach((t, i) => noise(.12 + t, .09, 1900 - i * 350, 1.1)),
+  bad: () => { note(392, 0, .18, .4, 'triangle', 311, 0); note(294, .16, .3, .4, 'triangle', 196, 0); }, help: () => { note(784, 0, .35, .32); note(1174.7, .1, .45, .32); },
+  win: () => { [0, 2, 3, 5, 3, 5, 7, 8].forEach((k, i) => { note(PENTA[k], i * .13, .75, .42); if (i % 2 === 0) note(PENTA[k] / 2, i * .13, .9, .25, 'triangle', 0, 0); }); [5, 7, 8].forEach(k => note(PENTA[k], 1.12, 1.4, .25)); }
 };
+// minden gombnyomás ad egy kis hangot; ahol külön hang szól, ott nem
+document.addEventListener('click', e => { const b = e.target.closest('button'); if (b && !b.closest('#tools,#win,#dcol,#dwear,#plist,#slist') && b.id !== 'snd') sfx.tap(); });
 
 /* ---------- Pályák ---------- */
-const WORLDS = [['Tanulókert', 'Pici kertek, itt minden kiderül.'], ['Virágoskert', '6 süni, bemelegítés az agynak.'], ['Gyümölcsös', '7 süni, itt már figyelni kell.'], ['Erdőszél', '8 süni, igazi fejtörők.'], ['Varázserdő', '9 süni, a legravaszabb kertek.']];
+const WORLDS = [['Tanulókert', 'Pici kertek, itt minden kiderül.'], ['Virágoskert', '6 süni, bemelegítés az agynak.'], ['Gyümölcsös', '7 süni, itt már figyelni kell.'], ['Erdőszél', '8 süni, igazi fejtörők.'], ['Varázserdő', '9 süni, a legravaszabb kertek.'], ['Almáskert', 'Új szabály: minden alma mellett ül egy süni.']];
 const ENDLESS = [['k', 'Könnyű', '6 süni'], ['m', 'Közepes', '7 süni'], ['h', 'Nehéz', '8 süni'], ['x', 'Agytörő', '9 süni']];
 const today = () => { const d = new Date(); return [d.getFullYear(), d.getMonth() + 1, d.getDate()].map(x => String(x).padStart(2, '0')).join('-'); };
 const dayNo = s => { const [y, m, d] = s.split('-').map(Number); return Math.round((Date.UTC(y, m - 1, d) - Date.UTC(2026, 0, 1)) / 864e5); };
@@ -125,6 +156,7 @@ function level(id) {
   if (a[0] === 'd') return { ...fromPool(a[1], dayNo(b) * 1123 + 311), name: a[1] === 'k' ? 'Mai kis kert' : 'Mai nagy kert' };
   return { ...fromPool(a[1], +b * 787 + 5), name: ENDLESS.find(e => e[0] === a[1])[1] + ' ' + (+b + 1) + '.' };
 }
+const nextIn = (p, w) => { const i = WORLD_LEVELS[w].findIndex((_, i) => !p.done[`w${w}-${i}`]); return i < 0 ? null : `w${w}-${i}`; };
 const nextWorld = p => { for (let w = 0; w < 5; w++) for (let i = 0; i < WORLD_LEVELS[w].length; i++) if (!p.done[`w${w}-${i}`]) return `w${w}-${i}`; return null; };
 const wipKey = id => me().id + '|' + id;
 
@@ -135,7 +167,7 @@ document.querySelectorAll('.back').forEach(b => { b.innerHTML = BACK; b.onclick 
 function show(v) {
   document.querySelectorAll('.petal').forEach(e => e.remove());
   view = v; document.querySelectorAll('.view').forEach(e => e.classList.toggle('on', e.id === v));
-  if (v === 'home') home(); if (v === 'worlds') worlds(); if (v === 'endless') endless(); if (v === 'dress') dress();
+  if (v === 'home') { home(); $('home').scrollTop = 0; } if (v === 'worlds') worlds(); if (v === 'endless') endless(); if (v === 'dress') dress();
 }
 function home() {
   const p = me();
@@ -150,14 +182,14 @@ function home() {
   <g transform="translate(128 134) scale(1.440)"><g class="sway">${hog(p, 'joy')}</g></g>
   <g class="night">${[[60, 190], [120, 170], [290, 180], [350, 170], [250, 270]].map(([x, y]) => `<circle class="glow" cx="${x}" cy="${y}" r="3" fill="#e8ff7a"/>`).join('')}</g>`;
   const nx = nextWorld(p); $('cont').dataset.id = nx || 'e';
-  $('cont').innerHTML = nx ? `${total(p) ? 'Folytatás' : 'Kezdjük!'}<small>${level(nx).name}</small>` : 'Végtelen kert<small>Mind a 100 kert kész!</small>';
+  $('cont').innerHTML = nx ? `${total(p) ? 'Folytatás' : 'Kezdjük!'}<small>${S.players.length > 1 ? esc(p.name) + ': ' : ''}${level(nx).name}</small>` : 'Végtelen kert<small>Mind a 100 kert kész!</small>';
   for (const [k, n, s] of [['dk', 'Kis kert', '6 süni'], ['dh', 'Nagy kert', '8 süni']]) { const d = p.done[k + '-' + today()]; $(k).innerHTML = n + '<small>' + (d ? 'Kész, ' + clock(d.t) : s) + '</small>'; }
 }
 const clock = s => Math.floor(s / 60) + ':' + String(Math.floor(s % 60)).padStart(2, '0');
 const flower = d => d ? `<svg viewBox="0 0 100 100"><use href="#${d.g ? 'flg' : 'fl'}"/></svg>` : '';
 function worlds() {
-  const p = me(), nx = nextWorld(p);
-  $('wlist').innerHTML = WORLDS.map(([n, d], w) => `<section class="world"><div class="wrap"><h3>${n}</h3><p>${d}</p><div class="lv">${WORLD_LEVELS[w].map((_, i) => { const id = `w${w}-${i}`, x = p.done[id]; return `<button data-id="${id}" class="${x ? 'ok' : ''} ${id === nx ? 'next' : ''}" aria-label="${n} ${i + 1}${x ? ', kész' : ''}">${i + 1}${flower(x)}</button>`; }).join('')}</div></div></section>`).join('');
+  const p = me(), nx = nextWorld(p), na = nextIn(p, 5);
+  $('wlist').innerHTML = WORLDS.map(([n, d], w) => `<section class="world"><div class="wrap"><h3>${n}</h3><p>${d}</p><div class="lv">${WORLD_LEVELS[w].map((_, i) => { const id = `w${w}-${i}`, x = p.done[id]; return `<button data-id="${id}" class="${x ? 'ok' : ''} ${id === nx || id === na ? 'next' : ''}" aria-label="${n} ${i + 1}${x ? ', kész' : ''}">${i + 1}${flower(x)}</button>`; }).join('')}</div></div></section>`).join('');
 }
 $('wlist').onclick = e => { const b = e.target.closest('[data-id]'); if (b) play(b.dataset.id, 'worlds'); };
 function endless() { const p = me(); $('ehog').innerHTML = hogSvg(p, 'joy'); $('elist').innerHTML = ENDLESS.map(([k, n, s]) => `<button class="btn e${k}" data-k="${k}"><span><b>${n}</b><small>${s}</small></span><em>${p.end[k] ? p.end[k] + ' kész' : 'Kezdjük!'}</em></button>`).join(''); }
@@ -175,28 +207,30 @@ $('dwear').onclick = e => { const b = e.target.closest('[data-h]'); if (!b) retu
 const az = w => /^[aáeéiíoóöőuúüű]/i.test(w) ? 'az ' : 'a ', azN = k => (k === 1 || k === 5 ? 'az ' : 'a ') + k + '.', Cap = s => s[0].toUpperCase() + s.slice(1);
 const bed = g => BEDS[G.pal[g]][0];
 const list = a => a.length < 2 ? a[0] : a.slice(0, -1).join(', ') + ' és ' + a.at(-1);
-const unitName = u => u.kind === 'reg' ? az(bed(u.i)) + bed(u.i) : azN(u.i + 1) + (u.kind === 'row' ? ' sor' : ' oszlop');
-const unitIn = u => u.kind === 'reg' ? az(bed(u.i)) + bed(u.i) + 'ban' : azN(u.i + 1) + (u.kind === 'row' ? ' sorban' : ' oszlopban');
+const unitName = u => u.kind === 'apple' ? 'az alma' : u.kind === 'reg' ? az(bed(u.i)) + bed(u.i) : azN(u.i + 1) + (u.kind === 'row' ? ' sor' : ' oszlop');
+const unitIn = u => u.kind === 'apple' ? (G.P.apples.length > 1 ? 'a kiemelt alma mellett' : 'az alma mellett') : u.kind === 'reg' ? az(bed(u.i)) + bed(u.i) + 'ban' : azN(u.i + 1) + (u.kind === 'row' ? ' sorban' : ' oszlopban');
 
 function play(id, from) {
-  const L = level(id), P = Engine.prep(L.n, L.reg), sol = Engine.solve(L.n, L.reg, 1)[0].map((c, r) => r * L.n + c);
+  const L = level(id), A = L.apples || [], P = Engine.prep(L.n, L.reg, A), sol = Engine.solve(L.n, L.reg, 1, A)[0].map((c, r) => r * L.n + c);
   let h = 7; for (const ch of id) h = (h * 31 + ch.charCodeAt(0)) >>> 0;   // az ágyások színe pályánként más
   const pal = BEDS.map((_, i) => i); for (let i = 8; i > 0; i--) { h = (h * 1103515245 + 12345) >>> 0; const j = (h >>> 8) % (i + 1); [pal[i], pal[j]] = [pal[j], pal[i]]; }
   const w = D.wip[wipKey(id)], good = w && w.st.length === P.N;
   G = { id, from, L, P, sol, pal, st: good ? [...w.st].map(Number) : Array(P.N).fill(0), undo: [], sec: good ? w.sec : 0, helped: good ? w.helped : 0, t0: Date.now(), won: false, hint: null, cur: -1, msg: null };
   show('game'); $('gname').textContent = L.name; $('play').hidden = false; $('win').hidden = true;
   build(); paint(); intro();
-  if (!me().seen) { me().seen = 1; save(); openD('dRules'); }
+  rules(A.length > 0); const need = A.length ? 2 : 1; if (me().seen < need) { me().seen = need; save(); openD('dRules'); }
 }
 function intro() {
   if (coach()) return autoHint();
   const t = G.id === 'w0-1' ? 'Ügyes vagy! Most te jössz egyedül. Ha elakadsz, koppints a Segíts! gombra, és elmondom, mit látok.'
     : G.id === 'w0-3' ? 'Nagyobb a kert, öt süni keres helyet. Azzal az ágyással kezdd, ahol a legkevesebb hely van!'
+    : G.L.w === 5 ? (G.L.i ? 'Ne feledd: minden alma fölött, alatt vagy mellette pontosan egy süni ül.' : 'Az alma elárul valamit: fölötte, alatta vagy mellette ül egy süni. Kezdd ott a keresést!')
     : G.L.i === 0 ? `${WORLDS[G.L.w][0]}: ${G.L.n} süni keresi a helyét. Itt is mindig ki lehet találni, sosem kell tippelni.`
     : 'Minden ágyásba, sorba és oszlopba egy süni kerül, és nem érhetnek össze.';
   say(t);
 }
 const coach = () => G.id === 'w0-0' && !me().done['w0-0'];
+const P1 = k => G.P.apples.includes(k);
 function build() {
   const { n, reg, N } = { ...G.L, N: G.P.N }, W = n * 100, p = me(); let thin = '', thick = '';
   for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
@@ -204,7 +238,7 @@ function build() {
     if (c < n - 1) { const s = `M${x + 100} ${y}v100`; reg[k] === reg[k + 1] ? thin += s : thick += s; }
     if (r < n - 1) { const s = `M${x} ${y + 100}h100`; reg[k] === reg[k + n] ? thin += s : thick += s; }
   }
-  const cells = Array.from({ length: N }, (_, k) => { const g = G.pal[reg[k]]; return `<g class="c" transform="translate(${k % n * 100} ${(k / n | 0) * 100})"><rect class="r" width="100" height="100" fill="${BEDS[g][1]}"/><use class="m" href="#m${g}" x="26" y="26" width="48" height="48"/><use class="x" href="#tw" x="20" y="20" width="60" height="60"/></g>`; }).join('');
+  const cells = Array.from({ length: N }, (_, k) => { const g = G.pal[reg[k]]; return `<g class="c" transform="translate(${k % n * 100} ${(k / n | 0) * 100})"><rect class="r" width="100" height="100" fill="${BEDS[g][1]}"/> ${P1(k) ? '<use class="ap" href="#ap" x="12" y="10" width="76" height="76"/>' : `<use class="m" href="#m${g}" x="26" y="26" width="48" height="48"/>`}<use class="x" href="#tw" x="20" y="20" width="60" height="60"/></g>`; }).join('');
   const tops = Array.from({ length: N }, (_, k) => `<g class="c" transform="translate(${k % n * 100} ${(k / n | 0) * 100})"><g class="h" transform="translate(7 9) scale(.86)">${hog(p)}</g><rect class="hl" x="7" y="7" width="86" height="86" rx="16"/></g>`).join('');
   $('board').innerHTML = `<svg viewBox="0 0 ${W} ${W}" aria-hidden="true"><g>${cells}</g><path d="${thin}" stroke="#fff" stroke-opacity=".45" stroke-width="3"/><path d="${thick}" stroke="#5b3a1e" stroke-width="9" stroke-linecap="round"/><g>${tops}</g></svg>`;
   const gs = $('board').querySelectorAll('.c'); G.el = Array.from({ length: N }, (_, k) => [gs[k], gs[N + k]]);
@@ -222,11 +256,12 @@ const cls = (k, name, on) => G.el[k].forEach(e => e.classList.toggle(name, on));
 function paint(fresh = -1) {
   const bad = new Set(clash().flat()), H = hogs(), auto = me().auto, h = G.hint;
   for (let k = 0; k < G.P.N; k++) {
-    const v = G.st[k], isAuto = v === 0 && auto && H.some(x => G.P.sees[x][k]);
+    const v = G.st[k], isAuto = v === 0 && auto && !P1(k) && H.some(x => G.P.sees[x][k]);
     cls(k, 'mark', v === 1); cls(k, 'auto', isAuto); cls(k, 'hog', v === 2); cls(k, 'new', k === fresh); cls(k, 'ouch', bad.has(k)); cls(k, 'cur', k === G.cur);
     cls(k, 'cause', !!h && h.cause.includes(k)); cls(k, 'bad', !!h && h.bad.includes(k)); cls(k, 'good', !!h && h.good.includes(k));
     const f = G.won ? 'joy' : bad.has(k) ? 'ouch' : 'ok'; if (G.face[k] !== f) { G.face[k] = f; G.el[k][1].querySelector('.f').setAttribute('href', '#h-' + f); }
   }
+  G.P.units.forEach(u => { if (u.kind === 'apple') G.el[u.i][0].querySelector('.ap').setAttribute('href', u.cells.some(c => G.st[c] === 2) ? '#apb' : '#ap'); });
   $('board').classList.toggle('dim', !!h && !h.soft);
   [...$('count').children].forEach((e, i) => e.classList.toggle('in', i < H.length));
 }
@@ -243,21 +278,23 @@ function keep() {
 }
 function after(fresh = -1) {   // minden lépés után
   const stale = G.hint || G.alert; G.hint = null; G.alert = false; const bad = clash(), H = hogs();
-  if (H.length === G.L.n && !bad.length) return win();
+  if (H.length === G.L.n && !bad.length && G.P.units.every(u => u.cells.some(c => G.st[c] === 2))) return win();
   paint(fresh); keep();
   if (bad.length) { const [a, b] = bad.find(x => x.includes(fresh)) || bad[0]; sfx.bad(); G.alert = true; return say(clashText(a, b), 'ouch'); }
   if (fresh >= 0 && (me().warn || G.L.w === 0) && !G.sol.includes(fresh)) { sfx.bad(); nudge(fresh); G.alert = true; return say('Hm, ez a süni nem érzi itt jól magát. Próbáld máshol!', 'ouch'); }
   // elfogyott-e valahol a hely?
-  const open = G.P.units.find(u => !u.cells.some(c => G.st[c] === 2) && u.cells.every(c => G.st[c] === 1 || H.some(h => G.P.sees[h][c])));
+  const open = G.P.units.find(u => !u.cells.some(c => G.st[c] === 2) && u.cells.every(c => P1(c) || G.st[c] === 1 || H.some(h => G.P.sees[h][c])));
   if (open) { G.alert = true; return say(Cap(unitIn(open)) + ' elfogyott a hely, pedig ott is lakik egy süni. Valami nem jó helyen van.', 'ouch'); }
   if (coach()) return autoHint();
   if (fresh >= 0) { const left = G.L.n - H.length; say(left === 1 ? 'Már csak egy süni keresi a helyét!' : `Szuper, még ${left} süni keresi a helyét.`); }
   else if (stale) say('Így már jó. Nézd meg, hol maradt a legkevesebb hely!');
 }
 const clashText = (a, b) => { const w = why(a, b); return w === 'near' ? 'Aú! Ez a két süni összeér, és szúrják egymást. Hagyj köztük egy kocka helyet!' : 'Aú! Két süni került ugyanabba ' + { bed: 'az ágyásba', row: 'a sorba', col: 'az oszlopba' }[w] + '. Oda csak egy fér!'; };
-function set(k, v) { snap(); G.st[k] = v; if (v === 2) sfx.hog(hogs().length - 1); else v ? sfx.mark() : sfx.off(); after(v === 2 ? k : -1); }
+const bite = k => { if (G.P.units.some(u => u.kind === 'apple' && u.cells.includes(k))) sfx.crunch(); };
+function set(k, v) { snap(); G.st[k] = v; if (v === 2) { sfx.hog(hogs().length - 1); bite(k); } else v ? sfx.mark() : sfx.off(); after(v === 2 ? k : -1); }
 function tap(k) {
   if (G.won) return;
+  if (P1(k)) { sfx.mark(); return say('Ez az alma helye. Süni csak fölé, alá vagy mellé ülhet, sarkosan nem számít.'); }
   const v = G.st[k], b = blocker(k);
   if (v !== 2 && me().auto && b !== undefined) { sfx.off(); nudge(b); return say(`Itt nem lehet süni, mert ${blockWhy(k, b)}.`); }
   set(k, (v + 1) % 3);
@@ -276,7 +313,7 @@ B.addEventListener('pointermove', e => {
   for (let i = 1; i <= m; i++) brush(Math.round(r0 + (r1 - r0) * i / m) * n + Math.round(c0 + (c1 - c0) * i / m));
   drag.last = k;
 });
-function brush(k) { if (drag.mode === 'on' && G.st[k] === 0) G.st[k] = 1; else if (drag.mode === 'off' && G.st[k] === 1) G.st[k] = 0; else return; sfx.mark(); if (G.hint) { G.hint = null; say('Ügyes, haladj tovább!'); } paint(); }
+function brush(k) { if (P1(k)) return; if (drag.mode === 'on' && G.st[k] === 0) G.st[k] = 1; else if (drag.mode === 'off' && G.st[k] === 1) G.st[k] = 0; else return; sfx.mark(); if (G.hint) { G.hint = null; say('Ügyes, haladj tovább!'); } paint(); }
 const endDrag = e => { if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; if (d.mode === null) { if (e.type === 'pointerup') tap(d.k); } else if (d.mode !== 'no') after(); };
 B.addEventListener('pointerup', endDrag); B.addEventListener('pointercancel', endDrag);
 B.addEventListener('keydown', e => {
@@ -291,21 +328,22 @@ function findHint() {
   if (wrong !== undefined) return { cause: [], bad: [wrong], good: [], face: 'ouch', text: 'Ez a süni nem jó helyen ül. Keressünk neki másikat!', btn: 'Vedd le', act: () => { G.st[wrong] = 0; } };
   const wm = G.sol.filter(c => G.st[c] === 1);
   if (wm.length) return { cause: [], bad: [], good: wm, text: wm.length > 1 ? 'Ezekre a kockákra ágacska került, pedig kellenek még.' : 'Erre a kockára ágacska került, pedig kell még.', btn: 'Vedd le', act: () => wm.forEach(c => G.st[c] = 0) };
-  const H = hogs(), cand = Uint8Array.from(G.st, (v, k) => v || H.some(h => G.P.sees[h][k]) ? 0 : 1), s = Engine.step(G.P, cand, H); if (!s) return null;
+  const H = hogs(), cand = Uint8Array.from(G.st, (v, k) => v || P1(k) || H.some(h => G.P.sees[h][k]) ? 0 : 1), s = Engine.step(G.P, cand, H); if (!s) return null;
   const many = s.elim && s.elim.length > 1, base = { bad: s.elim || [], good: s.type === 1 ? [s.place] : [], cause: s.type === 1 ? s.cause.filter(c => c !== s.place) : s.cause, btn: s.type === 1 ? 'Tedd oda' : 'Tegyél oda ágacskát', act: () => s.type === 1 ? G.st[s.place] = 2 : s.elim.forEach(c => G.st[c] = 1), fresh: s.type === 1 ? s.place : -1 };
   if (s.type === 1) base.text = `${Cap(unitIn(s.unit))} már csak egy szabad kocka maradt. Oda süni kell!`;
-  else if (s.type === 2) base.text = s.unit.kind === 'reg' ? `${Cap(unitName(s.unit))} sünije csak ${unitIn(s.into)} férhet el. ${s.into.kind === 'row' ? 'A sor' : 'Az oszlop'} többi kockája ezért kiesik.` : `${Cap(unitName(s.unit))} sünije csak ${unitIn(s.into)} férhet el. Az ágyás többi kockája ezért kiesik.`;
+  else if (s.type === 2) base.text = `${s.unit.kind === 'apple' ? Cap(unitIn(s.unit)) + ' ülő süni' : Cap(unitName(s.unit)) + ' sünije'} csak ${unitIn(s.into)} férhet el. ${{ row: 'A sor többi kockája', col: 'Az oszlop többi kockája', reg: 'Az ágyás többi kockája', apple: 'Az alma többi szomszédja' }[s.into.kind]} ezért kiesik.`;
   else if (s.type === 3) base.text = `Ha ${many ? 'valamelyik' : 'a'} piros keretes kockán ülne süni, ${unitIn(s.unit)} egy hely sem maradna. Oda tehát nem kerülhet.`;
   else {
     const num = s.set.length === 2 ? 'két' : 'három', sing = s.lines === 'row' ? 'sor' : 'oszlop', ls = i => list([...i].sort((a, b) => a - b).map(x => azN(x + 1))) + ' ' + sing;
     base.text = s.lineIdx ? `${Cap(list(s.set.map(unitName)))} sünijei csak ${ls(s.lineIdx).replace(/ (sor|oszlop)$/, s.lines === 'row' ? ' sorban' : ' oszlopban')} férnek el. Ez a ${num} ${sing} betelt, más ágyás sünije nem jöhet ide.`
       : `${Cap(ls(s.set.map(u => u.i)))} sünijei csak ${list(s.regs.map(g => az(bed(g)) + bed(g) + 'ban'))} férnek el. Ezek az ágyások máshol már nem kaphatnak sünit.`;
   }
+  for (const u of [s.unit, s.into]) if (u?.kind === 'apple') base.cause = [...base.cause, u.i];   // az almát is kiemeljük
   return base;
 }
 function showHint(soft) {
   const h = findHint(); if (!h) return; G.hint = { ...h, soft }; paint();
-  say(soft ? h.text + (h.good.length ? ' Koppints rá kétszer!' : ' Koppints rá egyszer!') : h.text, h.face || 'ok', soft ? null : [h.btn, () => { snap(); h.act(); if (h.fresh >= 0) sfx.hog(hogs().length - 1); else sfx.mark(); after(h.fresh ?? -1); }]);
+  say(soft ? h.text + (h.good.length ? ' Koppints rá kétszer!' : ' Koppints rá egyszer!') : h.text, h.face || 'ok', soft ? null : [h.btn, () => { snap(); h.act(); if (h.fresh >= 0) { sfx.hog(hogs().length - 1); bite(h.fresh); } else sfx.mark(); after(h.fresh ?? -1); }]);
 }
 const autoHint = () => showHint(true);
 $('hint').onclick = () => { if (G.won) return; G.helped++; sfx.help(); showHint(false); };
@@ -331,43 +369,52 @@ function win() {
 }
 
 /* ---------- Ablakok ---------- */
+let rules;
 { // szabályok, kis táblákkal
   const mini = (cells, hg, x) => `<svg viewBox="0 0 300 300" aria-hidden="true">${cells.map((g, i) => `<rect x="${i % 3 * 100 + 2}" y="${(i / 3 | 0) * 100 + 2}" width="96" height="96" rx="10" fill="${BEDS[g][1]}"/>`).join('')}${x.map(i => `<use href="#tw" x="${i % 3 * 100 + 22}" y="${(i / 3 | 0) * 100 + 22}" width="56" height="56"/>`).join('')}${hg.map(i => `<use href="#h-ok" x="${i % 3 * 100 + 6}" y="${(i / 3 | 0) * 100 + 5}" width="88" height="88"/>`).join('')}</svg>`;
   const A = [0, 0, 1, 0, 1, 1, 2, 2, 1];
-  $('rlist').innerHTML = [['Minden ágyásban egy süni lakik.', A, [3], [0, 1]], ['Minden sorban csak egy süni lehet.', A, [3], [4, 5]], ['Minden oszlopban csak egy süni lehet.', A, [1], [4, 7]], ['A süni szúr! Még sarkosan sem érhetnek össze.', A, [4], [0, 1, 2, 3, 5, 6, 7, 8]]].map(([t, c, h, x]) => `<div>${mini(c, h, x)}<p>${t}</p></div>`).join('');
+  const ap = `<div class="apr"><svg viewBox="0 0 300 300" aria-hidden="true">${[0, 1, 1, 0, 0, 1, 2, 2, 2].map((g, i) => `<rect x="${i % 3 * 100 + 2}" y="${(i / 3 | 0) * 100 + 2}" width="96" height="96" rx="10" fill="${BEDS[[4, 1, 3][g]][1]}"/>`).join('')}<use href="#apb" x="110" y="108" width="80" height="80"/><use href="#h-ok" x="206" y="105" width="88" height="88"/>${[[1, 0], [0, 1], [1, 2]].map(([x, y]) => `<rect x="${x * 100 + 14}" y="${y * 100 + 14}" width="72" height="72" rx="14" fill="none" stroke="#17351f" stroke-width="6" stroke-dasharray="12 10"/>`).join('')}</svg><p><b>Az alma szabálya</b><br>Minden alma fölött, alatt vagy közvetlenül mellette ül egy süni. Sarkosan nem számít. Az alma kockájára nem ülhet senki.</p></div>`;
+  rules = on => { $('rlist').innerHTML = (on ? ap : '') + [['Minden ágyásban egy süni lakik.', A, [3], [0, 1]], ['Minden sorban csak egy süni lehet.', A, [3], [4, 5]], ['Minden oszlopban csak egy süni lehet.', A, [1], [4, 7]], ['A süni szúr! Még sarkosan sem érhetnek össze.', A, [4], [0, 1, 2, 3, 5, 6, 7, 8]]].map(([t, c, h, x]) => `<div>${mini(c, h, x)}<p>${t}</p></div>`).join(''); }; rules(false);
 }
 document.querySelectorAll('dialog').forEach(d => { d.querySelector('.close').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close(); }); });
 function sndIcon() { $('snd').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/>${D.sound ? '<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`; $('snd').setAttribute('aria-pressed', !!D.sound); }
 function settings() {
-  const p = me(); $('slist').innerHTML = [['sound', D.sound, 'Hangok', ''], ['auto', p.auto, 'Automatikus ágacskák', 'A letett süni kizárt kockáit megjelöli.'], ['warn', p.warn, 'Szóljon, ha tévedek', 'A Tanulókertben mindig szól.']].map(([k, v, t, s]) => `<button class="sw" role="switch" data-s="${k}" aria-checked="${!!v}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i></i></button>`).join('') + '<button class="btn" id="setRules" style="width:100%;margin-top:10px;background:var(--bg)">Szabályok</button>';
-  $('setRules').onclick = () => { $('dSet').close(); openD('dRules'); };
+  const p = me(); $('slist').innerHTML = [['sound', D.sound, 'Hangok', 'Némított telefonon is szólhat. Kikapcsolva nem zavarja a zenédet.'], ['auto', p.auto, 'Automatikus ágacskák', 'A letett süni kizárt kockáit megjelöli.'], ['warn', p.warn, 'Szóljon, ha tévedek', 'A Tanulókertben mindig szól.']].map(([k, v, t, s]) => `<button class="sw" role="switch" data-s="${k}" aria-checked="${!!v}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i></i></button>`).join('') + '<button class="btn" id="setRules" style="width:100%;margin-top:10px;background:var(--bg)">Szabályok</button>';
+  $('setRules').onclick = () => { rules(true); $('dSet').close(); openD('dRules'); };
 }
-$('slist').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const k = b.dataset.s; if (k === 'sound') D.sound = D.sound ? 0 : 1; else { me()[k] = me()[k] ? 0 : 1; me().t = Date.now(); } save(); settings(); sndIcon(); sfx.mark(); };
+$('slist').onclick = e => { const b = e.target.closest('[data-s]'); if (!b) return; const k = b.dataset.s; if (k === 'sound') { D.sound = D.sound ? 0 : 1; if (!D.sound) hush(); } else { me()[k] = me()[k] ? 0 : 1; me().t = Date.now(); } save(); settings(); sndIcon(); k === 'sound' ? sfx.help() : sfx.mark(); };
 $('gear').onclick = () => { settings(); openD('dSet'); };
-$('snd').onclick = () => { D.sound = D.sound ? 0 : 1; save(); sndIcon(); sfx.mark(); };
+$('snd').onclick = () => { D.sound = D.sound ? 0 : 1; if (!D.sound) hush(); save(); sndIcon(); sfx.help(); };
 $('rulesB').onclick = () => openD('dRules');
-let delArm = '';
-function people() {
-  $('plist').innerHTML = S.players.map(p => `<div class="pl"><button class="pick1 ${p.id === me().id ? 'on' : ''}" data-p="${esc(p.id)}">${hogSvg(p)}<span>${esc(p.name)}<small>${total(p)} kert kész</small></span></button>${p.id === me().id ? `<button class="del" data-ren="1">Átnevezem</button>` : `<button class="del" data-del="${esc(p.id)}">${delArm === p.id ? 'Biztos?' : 'Törlés'}</button>`}</div>`).join('');
-  $('addF').hidden = S.players.length >= 6 && !renaming; $('addB').textContent = renaming ? 'Mentés' : 'Hozzáadom'; $('addN').placeholder = renaming ? 'Hogy hívnak?' : 'Új játékos neve';
+let delArm = '', renaming = false; const MAXP = 8;
+const freeName = n => { const base = n.replace(/ \d+$/, '').slice(0, 11), has = new Set(S.players.map(p => p.name)); if (!has.has(n)) return n; let i = 2; while (has.has(base + ' ' + i)) i++; return base + ' ' + i; };
+function addPlayer(name, like) {   // új mentés; a többi érintetlen marad
+  const p = newP('p' + Date.now().toString(36) + Math.floor(Math.random() * 1296).toString(36), freeName(name)); p.t = Date.now(); p.col = like ? like.col : S.players.length % COLORS.length;
+  if (like) { p.auto = like.auto; p.warn = like.warn; } S.players.push(p); D.cur = p.id; save(); return p;
 }
-let renaming = false;
-$('who').onclick = () => { delArm = ''; renaming = S.players.length === 1 && S.players[0].name === '1. játékos'; people(); openD('dWho'); };
+function people() {
+  const full = S.players.length >= MAXP;
+  $('plist').innerHTML = S.players.map(p => { const on = p.id === me().id, w = nextWorld(p); return `<div class="pl ${on ? 'on' : ''}"><button class="pick1" data-p="${esc(p.id)}">${hogSvg(p)}<span>${esc(p.name)}<small>${total(p)} kert kész${w ? ', most: ' + level(w).name : ''}</small></span></button><div class="acts">${on ? `<button data-ren="1">Átnevezem</button>${full || !total(p) ? '' : '<button data-new="1">Elölről kezdem</button>'}` : `<button data-del="${esc(p.id)}">${delArm === p.id ? 'Biztosan törlöd?' : 'Törlés'}</button>`}</div></div>`; }).join('');
+  $('addF').hidden = full && !renaming; $('addT').textContent = renaming ? 'Mi legyen a neved?' : full ? 'Megtelt a nyolc hely. Új játékhoz törölj egyet.' : 'Más játszana? Új játék saját néven:'; $('addB').textContent = renaming ? 'Mentés' : 'Új játék'; $('addN').placeholder = 'Név';
+}
+const openWho = () => { delArm = ''; renaming = false; people(); openD('dWho'); };
+$('who').onclick = openWho; $('toWho').onclick = openWho;
 $('plist').onclick = e => {
   const a = e.target.closest('[data-p]'), d = e.target.closest('[data-del]');
-  if (a) { D.cur = a.dataset.p; delArm = ''; sfx.hog(3); save(); people(); home(); }
-  else if (d) { const id = d.dataset.del; if (delArm !== id) { delArm = id; return people(); } delArm = ''; S.gone[id] = 1; S.players = S.players.filter(p => p.id !== id); if (!S.players.some(p => p.id === D.cur)) D.cur = S.players[0].id; save(); people(); home(); }
-  else if (e.target.closest('[data-ren]')) { renaming = !renaming; people(); if (renaming) $('addN').focus(); }
+  if (a) { D.cur = a.dataset.p; delArm = ''; renaming = false; sfx.hog(3); save(); people(); home(); }
+  else if (d) { const id = d.dataset.del; sfx.off(); if (delArm !== id) { delArm = id; return people(); } delArm = ''; S.gone[id] = 1; S.players = S.players.filter(p => p.id !== id); save(); people(); home(); }
+  else if (e.target.closest('[data-ren]')) { sfx.tap(); renaming = !renaming; people(); if (renaming) { $('addN').value = me().name; $('addN').focus(); } }
+  else if (e.target.closest('[data-new]')) { addPlayer(me().name, me()); sfx.hog(5); people(); home(); }
 };
 $('addF').onsubmit = e => {
   e.preventDefault(); const n = $('addN').value.trim(); if (!n) return $('addN').focus();
-  if (renaming) { me().name = n; me().t = Date.now(); renaming = false; }
-  else { const p = newP('p' + Date.now().toString(36), n); p.t = Date.now(); p.col = S.players.length % COLORS.length; S.players.push(p); D.cur = p.id; }
-  $('addN').value = ''; $('addN').blur(); save(); people(); home();
+  if (renaming) { if (n !== me().name) { me().name = freeName(n); me().t = Date.now(); } renaming = false; save(); }
+  else { addPlayer(n); sfx.hog(5); }
+  $('addN').value = ''; $('addN').blur(); people(); home();
 };
 $('cont').onclick = () => $('cont').dataset.id === 'e' ? show('endless') : play($('cont').dataset.id, 'home');
 $('dk').onclick = () => play('dk-' + today(), 'home'); $('dh').onclick = () => play('dh-' + today(), 'home');
-$('toWorlds').onclick = () => show('worlds'); $('toEndless').onclick = () => show('endless'); $('toDress').onclick = () => show('dress');
+$('toWorlds').onclick = () => show('worlds'); $('toApple').onclick = () => { const n = nextIn(me(), 5); n ? play(n, 'home') : show('worlds'); }; $('toEndless').onclick = () => show('endless'); $('toDress').onclick = () => show('dress');
 document.addEventListener('visibilitychange', () => { if (!G || G.won) return; if (document.hidden) { const d = (Date.now() - G.t0) / 1000; if (view === 'game' && d < 120) G.sec += d; keep(); } G.t0 = Date.now(); if (!document.hidden && view === 'home') home(); });
 
 /* ---------- Indulás ---------- */
@@ -380,5 +427,5 @@ function start(d) {
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => { if (G && view === 'game') keep(); return { S, D, id: view === 'game' && !G.won ? G.id : null, from: G?.from || 'home' }; });
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
-window.__sun = { get G() { return G; }, level, play, show, findHint };
+window.__sun = { get G() { return G; }, get audio() { return { AC, OUT }; }, level, play, show, findHint };
 }

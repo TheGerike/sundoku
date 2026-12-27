@@ -1,10 +1,12 @@
 /* Sündoku – pályalogika. Ugyanez a kód osztályozza a pályákat és ez adja a segítséget játék közben.
-   Egy pálya: n×n-es tömb, minden kocka értéke az ágyás sorszáma (0..n-1). */
+   Egy pálya: n×n-es tömb, minden kocka értéke az ágyás sorszáma (0..n-1).
+   Alma: a kockáján nem ülhet süni, de a négy oldalszomszédja egyikén pontosan egy ül. */
 const Engine = (() => {
   const near = (n, a, b) => Math.abs((a / n | 0) - (b / n | 0)) <= 1 && Math.abs(a % n - b % n) <= 1;
 
   // Pálya előkészítése: sorok, oszlopok, ágyások, és hogy egy süni mely kockákat zárja ki.
-  function prep(n, reg) {
+  const beside = (n, c) => [c >= n ? c - n : -1, c < n * n - n ? c + n : -1, c % n ? c - 1 : -1, c % n < n - 1 ? c + 1 : -1].filter(x => x >= 0);
+  function prep(n, reg, apples = []) {
     const N = n * n, units = [];
     for (let i = 0; i < n; i++) units.push({ kind: 'row', i, cells: [] });
     for (let i = 0; i < n; i++) units.push({ kind: 'col', i, cells: [] });
@@ -12,22 +14,23 @@ const Engine = (() => {
     for (let c = 0; c < N; c++) {
       units[c / n | 0].cells.push(c); units[n + c % n].cells.push(c); units[2 * n + reg[c]].cells.push(c);
     }
+    apples.forEach(a => units.push({ kind: 'apple', i: a, cells: beside(n, a).filter(c => !apples.includes(c)) }));
     const sees = [];
     for (let a = 0; a < N; a++) {
       const s = new Uint8Array(N);
       for (let b = 0; b < N; b++) if (a !== b && ((a / n | 0) === (b / n | 0) || a % n === b % n || reg[a] === reg[b] || near(n, a, b))) s[b] = 1;
       sees.push(s);
     }
-    return { n, N, reg, units, sees };
+    return { n, N, reg, units, sees, apples };
   }
 
   // Összes megoldás keresése (legfeljebb max darab). Egy megoldás: soronként az oszlop.
-  function solve(n, reg, max = 2) {
-    const out = [], cur = [];
+  function solve(n, reg, max = 2, apples = []) {
+    const out = [], cur = [], near4 = apples.map(a => beside(n, a));
     (function go(r, cols, regs, prev) {
-      if (r === n) { out.push(cur.slice()); return; }
+      if (r === n) { if (near4.every(b => b.some(c => cur[c / n | 0] === c % n))) out.push(cur.slice()); return; }
       for (let c = 0; c < n && out.length < max; c++) {
-        if (cols >> c & 1 || Math.abs(c - prev) < 2) continue;
+        if (cols >> c & 1 || Math.abs(c - prev) < 2 || apples.includes(r * n + c)) continue;
         const g = reg[r * n + c]; if (regs >> g & 1) continue;
         cur[r] = c; go(r + 1, cols | 1 << c, regs | 1 << g, c);
       }
@@ -45,7 +48,7 @@ const Engine = (() => {
     const done = u => put.some(c => u.cells.includes(c));
     const open = units.filter(u => !done(u));
     const cs = new Map(open.map(u => [u, u.cells.filter(c => cand[c])]));
-    const regsFirst = [...open.filter(u => u.kind === 'reg'), ...open.filter(u => u.kind !== 'reg')];
+    const regsFirst = [...open.filter(u => u.kind === 'apple'), ...open.filter(u => u.kind === 'reg'), ...open.filter(u => u.kind === 'row' || u.kind === 'col')];
     // 1. egyetlen hely maradt
     for (const u of regsFirst) if (cs.get(u).length === 1) return { type: 1, place: cs.get(u)[0], cause: u.cells, unit: u };
     if (maxType < 2) return null;
@@ -53,7 +56,7 @@ const Engine = (() => {
     for (const u of regsFirst) {
       const k = cs.get(u); if (!k.length) continue;
       for (const v of open) {
-        if (v.kind === u.kind || (u.kind !== 'reg' && v.kind !== 'reg')) continue;
+        if (v === u || !(u.kind === 'apple' || v.kind === 'apple') && (v.kind === u.kind || (u.kind !== 'reg' && v.kind !== 'reg'))) continue;
         if (!k.every(c => v.cells.includes(c))) continue;
         const elim = cs.get(v).filter(c => !k.includes(c));
         if (elim.length) return { type: 2, elim, cause: k, unit: u, into: v };
@@ -90,8 +93,8 @@ const Engine = (() => {
 
   const WEIGHT = [0, 1, 2, 3, 7, 12];
   // Végigoldja a pályát emberi lépésekkel. null, ha tippelni kellene.
-  function grade(n, reg, maxType = 5) {
-    const P = prep(n, reg), cand = new Uint8Array(n * n).fill(1), put = [];
+  function grade(n, reg, maxType = 5, apples = []) {
+    const P = prep(n, reg, apples), cand = new Uint8Array(n * n).fill(1), put = []; apples.forEach(a => cand[a] = 0);
     let top = 0, score = 0; const cnt = [0, 0, 0, 0, 0, 0];
     while (put.length < n) {
       const s = step(P, cand, put, maxType); if (!s) return null;
@@ -111,7 +114,8 @@ const Engine = (() => {
     }
     return out;
   }
-  const parse = s => ({ n: Math.sqrt(s.length), reg: [...s].map(ch => ch.charCodeAt(0) - 97) });
+  // 'aabb…' vagy almákkal: 'aabb…|5,12'
+  const parse = t => { const [s, a] = t.split('|'); return { n: Math.sqrt(s.length), reg: [...s].map(ch => ch.charCodeAt(0) - 97), apples: a ? a.split(',').map(Number) : [] }; };
   return { near, prep, solve, step, grade, turn, parse };
 })();
 if (typeof module !== 'undefined') module.exports = Engine;
