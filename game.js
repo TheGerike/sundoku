@@ -36,7 +36,7 @@ const both = t => t + `<g transform="translate(100) scale(-1 1)">${t}</g>`;   //
 const flow = (x, y, k, f, c) => `<g transform="translate(${x - 50 * k} ${y - 50 * k}) scale(${k})">${petals(5, 22, 20, 17, f)}<circle cx="50" cy="50" r="13" fill="${c}"/></g>`;
 const PAW = '<circle cx="83" cy="80" r="6.500" fill="#e8b98c"/>';
 const SLOTS = [['h', 'Fej'], ['e', 'Szem'], ['a', 'Arc'], ['n', 'Nyak'], ['b', 'Hát'], ['k', 'Kéz'], ['c', 'Szín']];
-// Ruhák: azonosító, hely, név, hány megoldott kert után jár (0: rögtön), rajz. Az azonosítók a mentésben vannak, ne változzanak.
+// Ruhák: azonosító, hely, név, szám, rajz. A 0 jelű rögtön jár, a többi ajándékból jön (a szám csak a régi mentések átvételéhez kell). Az azonosítók a mentésben vannak, ne változzanak.
 const WEAR = [
   ['masni', 'h', 'Masni', 0, '<path d="M50 24C36 8 26 12 28 24s14 10 22 0ZM50 24C64 8 74 12 72 24s-14 10-22 0Z" fill="#e8306f"/><circle cx="50" cy="23" r="6" fill="#a8144a"/>'],
   ['nyuszi', 'h', 'Nyuszifül', 0, both('<g transform="rotate(-10 36 24)"><ellipse cx="36" cy="10" rx="8" ry="19" fill="#fff" stroke="#e3d3da" stroke-width="1.500"/><ellipse cx="36" cy="11" rx="4" ry="13" fill="#ffb3cf"/></g>')],
@@ -82,6 +82,7 @@ const WEAR = [
   ['varazslo', 'h', 'Varázsló\u00adsüveg', 55, '<path d="M24 32L52-6 76 32q-26 8-52 0Z" fill="#4b2fa8"/><ellipse cx="50" cy="32" rx="40" ry="7" fill="#37207f"/><path d="M46 14l2 4 4 .5-3 3 1 4-4-2-4 2 1-4-3-3 4-.5ZM60 20l1.500 3 3 .5-2 2 .5 3-3-1.500-3 1.500.5-3-2-2 3-.5Z" fill="#ffd23f"/>'],
   ['kaloz', 'h', 'Kalózkalap', 60, '<path d="M8 32C14 26 20 6 50 6s36 20 42 26q-42 12-84 0Z" fill="#22222c"/><path d="M10 32q40 11 80 0" stroke="#ffc928" stroke-width="3" fill="none"/><circle cx="50" cy="19" r="7" fill="#fff"/><rect x="46" y="23" width="8" height="6" rx="2" fill="#fff"/><circle cx="47.500" cy="19" r="1.800"/><circle cx="52.500" cy="19" r="1.800"/>'],
   ['bukosisak', 'h', 'Bukósisak', 65, '<path d="M13 54C10 14 32 5 50 5s40 9 37 49l-10 2C78 40 66 36 50 36S22 40 23 56Z" fill="#e4491b"/><path d="M43 5.500h14L56 36H44Z" fill="#fff"/><path d="M22 47q28-20 56 0" fill="none" stroke="#1c2a33" stroke-width="5"/>']];
+const EVERY = 5;   // ennyi megoldott kertenként jár egy véletlen ruha
 const COLORS = [['#a86f42', '#6d4123', 'Barna'], ['#d9a441', '#9a6414', 'Mézszínű'], ['#a9b0b8', '#626b75', 'Ezüst'], ['#f08cb4', '#b23f72', 'Rózsaszín'], ['#a184dd', '#5f3fa6', 'Lila'], ['#5c3a2a', '#321c12', 'Csoki'], ['#f2ede4', '#b9ad9c', 'Hófehér'], ['#f0803c', '#a8430f', 'Narancs'], ['#7fd6b4', '#2c8a67', 'Menta'], ['#d8435a', '#7c1226', 'Cseresznye'], ['#ff8a5c', '#7b2fd0', 'Naplemente'], ['', '', 'Szivárvány']];
 const sym = (id, s) => `<symbol id="${id}" viewBox="0 0 100 100" overflow="visible">${s}</symbol>`;
 $('defs').innerHTML = MOTIF.map((m, i) => sym('m' + i, m)).join('') + Object.entries(FACE).map(([k, f]) => sym('h-' + k, BODY + f) + sym('f-' + k, FRONT + f)).join('') + sym('bk', BACKP) + sym('bkr', RAINBOW) + WEAR.map(w => sym('a-' + w[0], w[4])).join('')
@@ -89,7 +90,7 @@ $('defs').innerHTML = MOTIF.map((m, i) => sym('m' + i, m)).join('') + Object.ent
   + sym('fl', petals(6, 24, 19, 14, '#f58fc0') + '<circle cx="50" cy="50" r="15" fill="#fff3b0"/>') + sym('flg', petals(8, 26, 19, 12, '#ffb400') + '<circle cx="50" cy="50" r="16" fill="#a85b00"/>');
 const APPLE = '<ellipse cx="50" cy="90" rx="24" ry="4" fill="#000" opacity=".2"/><path d="M50 34C36 22 14 28 14 54c0 22 16 36 27 36 4 0 6-2 9-2s5 2 9 2c11 0 27-14 27-36 0-26-22-32-36-20Z" fill="#d8262a" stroke="#fff" stroke-width="5" paint-order="stroke"/><path d="M26 44q5-8 13-8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"/>',
   STEM = '<path d="M50 36q-1-12 6-20" stroke="#5b3a1e" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M57 24c4-13 18-15 26-12-4 12-15 17-26 12Z" fill="#2f8a3f"/>';
-$('defs').innerHTML += sym('ap', APPLE + STEM) + sym('apb', APPLE + '<path d="M90 36c-9-3-15 2-15 9-8 0-11 7-8 13-6 4-4 13 3 15 1 6 8 9 14 6 6-9 10-30 6-43Z" fill="#fff3cf"/>' + STEM);
+$('defs').innerHTML += sym('box', '<rect x="14" y="42" width="72" height="48" rx="6" fill="#7b4ee0"/><rect x="8" y="30" width="84" height="20" rx="6" fill="#9b72f2"/><path d="M42 30h16v60H42Z" fill="#ffd23f"/><path d="M50 30C38 6 18 10 24 22c4 8 16 8 26 8ZM50 30C62 6 82 10 76 22c-4 8-16 8-26 8Z" fill="#ffd23f" stroke="#d99a00" stroke-width="2.500"/>') + sym('ap', APPLE + STEM) + sym('apb', APPLE + '<path d="M90 36c-9-3-15 2-15 9-8 0-11 7-8 13-6 4-4 13 3 15 1 6 8 9 14 6 6-9 10-30 6-43Z" fill="#fff3cf"/>' + STEM);
 const OLD = [null, 'masni', 'koszoru', 'sal', 'eper', 'szemuveg', 'telisapka', 'szalma', 'fejhallgato', 'gomba', 'varazslo', 'korona', 'bukosisak', 'unikornis'];   // 1.1 előtti mentések ruhái
 const item = id => WEAR.find(w => w[0] === id);
 const outfit = p => { if (p.w) return p.w; const o = item(OLD[p.hat]); return o ? { [o[1]]: o[0] } : {}; };
@@ -101,19 +102,22 @@ const openD = id => { const d = $(id); d.showModal(); d.scrollTop = 0; };
 
 /* ---------- Mentés ---------- */
 const KEY = 'sundoku-v1', WIP = 'sundoku-wip-v1';
-const newP = (id, name) => ({ id, name, t: 0, hat: 1, w: null, col: 0, auto: 1, warn: 0, done: {}, end: {}, seen: 0 });
+const newP = (id, name) => ({ id, name, t: 0, hat: 1, w: null, own: [], col: 0, auto: 1, warn: 0, done: {}, end: {}, seen: 0 });
 let S = { players: [newP('p1', '1. játékos')], gone: {} }, D = { cur: 'p1', sound: 1, wip: {} };
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
 const okSave = s => s && Array.isArray(s.players) && s.players.length;
+// Régi mentésnél ami már megvolt, az megmarad: 1.2-ben a saját küszöbök, előtte az eredeti kalapok szerint
+const FIRST = { koszoru: 3, sal: 6, eper: 10, szemuveg: 15, telisapka: 21, szalma: 28, fejhallgato: 36, gomba: 45, varazslo: 55, korona: 70, bukosisak: 85, unikornis: 100 };
+const legacy = p => { const T = total({ done: p.done || {}, end: p.end || {} }); return WEAR.filter(w => w[3] && (p.w ? w[3] <= T || Object.values(p.w).includes(w[0]) : FIRST[w[0]] <= T)).map(w => w[0]); };
 // Két mentés egyesítése: megoldott kert sosem vész el, a név és a ruha a frissebből jön
 function merge(a, b) {
   const gone = { ...a.gone, ...b.gone }, out = new Map();
   for (const raw of [...a.players, ...b.players]) {
     if (!raw || gone[raw.id]) continue;
-    const p = { ...newP(raw.id, raw.name), ...raw }, q = out.get(p.id);
+    const p = { ...newP(raw.id, raw.name), ...raw, own: Array.isArray(raw.own) ? raw.own : legacy(raw) }, q = out.get(p.id);
     if (!q) { out.set(p.id, p); continue; }
-    const m = { ...(p.t > q.t ? p : q), done: { ...q.done }, end: { ...q.end }, seen: Math.max(p.seen, q.seen) };
+    const m = { ...(p.t > q.t ? p : q), done: { ...q.done }, end: { ...q.end }, seen: Math.max(p.seen, q.seen), own: [...new Set([...q.own, ...p.own])].sort() };
     for (const [k, v] of Object.entries(p.done)) { const w = m.done[k]; m.done[k] = w ? { t: Math.min(w.t, v.t), g: Math.max(w.g, v.g) } : v; }
     for (const [k, v] of Object.entries(p.end)) m.end[k] = Math.max(m.end[k] || 0, v);
     out.set(p.id, m);
@@ -249,7 +253,7 @@ function home() {
   <g transform="translate(128 134) scale(1.440)"><g class="sway">${hog(p, 'joy')}</g></g>
   <g class="night">${[[60, 190], [120, 170], [290, 180], [350, 170], [250, 270]].map(([x, y]) => `<circle class="glow" cx="${x}" cy="${y}" r="3" fill="#e8ff7a"/>`).join('')}</g>`;
   const nx = nextWorld(p); $('cont').dataset.id = nx || 'e';
-  { const g = giftIn(p); $('dhint').textContent = g ? `Új ruha: ${g} kert` : 'Minden ruha megvan'; }
+  { const g = giftIn(p); $('dhint').textContent = g ? `Ajándék: ${g} kert` : 'Minden ruha megvan'; }
   $('cont').innerHTML = nx ? `${total(p) ? 'Folytatás' : 'Kezdjük!'}<small>${S.players.length > 1 ? esc(p.name) + ': ' : ''}${level(nx).name}</small>` : 'Végtelen kert<small>Mind a 100 kert kész!</small>';
   for (const [k, n, s] of [['dk', 'Kis kert', '6 süni'], ['dh', 'Nagy kert', '8 süni']]) { const d = p.done[k + '-' + today()]; $(k).innerHTML = n + '<small>' + (d ? 'Kész, ' + clock(d.t) : s) + '</small>'; }
 }
@@ -262,9 +266,10 @@ function worlds() {
 $('wlist').onclick = e => { const b = e.target.closest('[data-id]'); if (b) play(b.dataset.id, 'worlds'); };
 function endless() { const p = me(); $('ehog').innerHTML = hogSvg(p, 'joy'); $('elist').innerHTML = ENDLESS.map(([k, n, s]) => `<button class="btn e${k}" data-k="${k}"><span><b>${n}</b><small>${s}</small></span><em>${p.end[k] ? p.end[k] + ' kész' : 'Kezdjük!'}</em></button>`).join(''); }
 $('elist').onclick = e => { const b = e.target.closest('[data-k]'); if (b) play('e' + b.dataset.k + '-' + (me().end[b.dataset.k] || 0), 'endless'); };
-const has = (p, w) => total(p) >= w[3];
-const nextGift = p => WEAR.filter(w => !has(p, w)).sort((a, b) => a[3] - b[3])[0];
-const giftIn = p => { const n = nextGift(p); return n ? n[3] - total(p) : 0; };
+const has = (p, w) => !w[3] || p.own.includes(w[0]);
+const missing = p => WEAR.filter(w => !has(p, w));
+const giftIn = p => missing(p).length ? EVERY - total(p) % EVERY : 0;
+const dots = n => `<span class="dots" aria-hidden="true">${Array.from({ length: EVERY }, (_, i) => `<svg viewBox="0 0 100 100" class="${i < n ? 'in' : ''}"><use href="#flg"/></svg>`).join('')}<svg viewBox="0 0 100 100" class="${n >= EVERY ? 'in' : ''} box"><use href="#box"/></svg></span>`;
 let tab = 'h', dressFrom = 'home';
 function openDress(from, slot) { if (from === 'game') { tick(); keep(); } dressFrom = from; if (slot) tab = slot; show('dress'); $('dscroll').scrollTop = 0; }
 function dress() {
@@ -273,8 +278,8 @@ function dress() {
   $('dtabs').innerHTML = SLOTS.map(([k, n]) => `<button data-t="${k}" aria-pressed="${tab === k}">${n}</button>`).join('');
   const show1 = o => hogSvg({ ...p, w: { [tab]: o[0] } });
   $('dwear').innerHTML = tab === 'c' ? COLORS.map((c, i) => `<button data-c="${i}" aria-pressed="${p.col === i}">${hogSvg({ ...p, col: i, w: {} })}${c[2]}</button>`).join('')
-    : `<button data-h="" aria-pressed="${!w[tab]}">${hogSvg({ ...p, w: {} })}Semmi</button>` + WEAR.filter(o => o[1] === tab).map(o => { const ok = has(p, o); return `<button data-h="${o[0]}" class="${ok ? '' : 'no'}" aria-pressed="${w[tab] === o[0]}">${show1(o)}${o[2]}${ok ? '' : `<small>${o[3] - total(p)} kert múlva</small>`}</button>`; }).join('');
-  $('dnext').textContent = g ? `${WEAR.filter(o => has(p, o)).length} ruhád van a ${WEAR.length}-ből. A következő ${g} kert múlva jön!` : 'Minden ruha a tiéd!';
+    : `<button data-h="" aria-pressed="${!w[tab]}">${hogSvg({ ...p, w: {} })}Semmi</button>` + WEAR.filter(o => o[1] === tab).map(o => { const ok = has(p, o); return `<button data-h="${o[0]}" class="${ok ? '' : 'no'}" aria-pressed="${w[tab] === o[0]}">${show1(o)}${o[2]}</button>`; }).join('');
+  $('dnext').textContent = g ? `${WEAR.length - missing(p).length} ruhád van a ${WEAR.length}-ből. Ajándék ${g} kert múlva!` : 'Minden ruha a tiéd!';
 }
 function wearIt(change) { const p = me(); change(p); p.t = Date.now(); save(); dress(); const b = $('dbig'); b.classList.remove('hopp'); void b.offsetWidth; b.classList.add('hopp'); }
 $('dtabs').onclick = e => { const b = e.target.closest('[data-t]'); if (b) { tab = b.dataset.t; dress(); b.scrollIntoView?.({ block: 'nearest', inline: 'center' }); } };
@@ -282,7 +287,7 @@ $('dwear').onclick = e => {
   const c = e.target.closest('[data-c]'), b = e.target.closest('[data-h]');
   if (c) { sfx.hog(+c.dataset.c % 9); wearIt(p => p.col = +c.dataset.c); }
   else if (b) {
-    const id = b.dataset.h, o = item(id); if (o && !has(me(), o)) { sfx.off(); $('dnext').textContent = `${o[2]}: még ${o[3] - total(me())} kert, és a tiéd!`; return; }
+    const id = b.dataset.h, o = item(id); if (o && !has(me(), o)) { sfx.off(); $('dnext').textContent = `Ezt ajándékból kaphatod meg. A következő ${giftIn(me())} kert múlva jön!`; return; }
     const on = id && outfit(me())[tab] !== id; on ? sfx.hog(WEAR.indexOf(o) % 9) : sfx.off();
     wearIt(p => { const w = { ...outfit(p) }; if (on) w[tab] = id; else delete w[tab]; p.w = w; });   // újabb koppintásra lekerül
   }
@@ -445,16 +450,22 @@ function win() {
   if (a[0] === 'e') p.end[a[1]] = Math.max(p.end[a[1]] || 0, +G.id.slice(3) + 1);
   else { const o = p.done[G.id]; p.done[G.id] = o ? { t: Math.min(o.t, t), g: Math.max(o.g, g) } : { t, g }; }
   delete D.wip[wipKey(G.id)]; save(); B.classList.add('won'); paint(); sfx.win();
-  const now = total(p), gift = WEAR.find(w => w[3] > before && w[3] <= now), left = giftIn(p);
+  const now = total(p), pool = Math.floor(now / EVERY) > Math.floor(before / EVERY) ? missing(p) : [], gift = pool[Math.floor(Math.random() * pool.length)];
+  if (gift) { p.own = [...p.own, gift[0]].sort(); save(); }
+  const left = giftIn(p);
   let next = null, lab = 'Következő kert';
   if (a[0] === 'w') { const k = `w${G.L.w}-${G.L.i + 1}`; next = WORLD_LEVELS[G.L.w][G.L.i + 1] ? k : G.L.w < 4 ? `w${G.L.w + 1}-0` : null; if (next && next[1] !== G.id[1]) lab = 'Irány: ' + WORLDS[+next[1]][0]; }
   else if (a[0] === 'e') next = 'e' + a[1] + '-' + (p.end[a[1]]);
   else { const o = (a === 'dk' ? 'dh' : 'dk') + G.id.slice(2); if (!p.done[o]) { next = o; lab = a === 'dk' ? 'Jöhet a nagy kert' : 'Jöhet a kis kert'; } }
   const cheer = ['Mindenki hazatalált!', 'Ez az, remek munka!', 'Boldog az egész kert!', 'Ezt jól kigondoltad!'][now % 4];
-  $('win').innerHTML = `<h2>${cheer}</h2><p>Idő: ${clock(t)}${g ? '. Segítség nélkül, jár az aranyvirág!' : ''}</p>${gift ? `<button id="gift">${hogSvg({ ...p, w: { ...outfit(p), [gift[1]]: gift[0] } }, 'joy')}<span>Új ruhád: ${gift[2]}<br>Felveszem!</span></button>` : left ? `<p>Új ruha ${left} kert múlva.</p>` : ''}<div class="row"><button class="btn" id="wBack">Vissza</button>${next ? `<button class="btn go" id="wNext">${lab}</button>` : '<button class="btn go" id="wHome">Kezdőlap</button>'}</div>`;
+  $('win').innerHTML = `<h2>${cheer}</h2><p>Idő: ${clock(t)}${g ? '. Segítség nélkül, jár az aranyvirág!' : ''}</p>${gift ? `<button id="gift"><svg viewBox="0 0 100 100" class="wob"><use href="#box"/></svg><span>Ajándékod jött!<br>Bontsd ki!</span></button>` : left ? `<p class="prog">${dots(EVERY - left)}<span>${left === 1 ? 'Már csak egy kert az ajándékig!' : `Még ${left} kert az ajándékig`}</span></p>` : ''}<div class="row"><button class="btn" id="wBack">Vissza</button>${next ? `<button class="btn go" id="wNext">${lab}</button>` : '<button class="btn go" id="wHome">Kezdőlap</button>'}</div>`;
   $('play').hidden = true; $('win').hidden = false;
   $('wBack').onclick = () => show(G.from); if (next) $('wNext').onclick = () => play(next, G.from); else $('wHome').onclick = () => show('home');
-  if (gift) $('gift').onclick = () => { if (outfit(p)[gift[1]] === gift[0]) return openDress('game', gift[1]); p.w = { ...outfit(p), [gift[1]]: gift[0] }; p.t = Date.now(); save(); sfx.hog(5); redress(); $('gift').querySelector('span').innerHTML = 'Jól áll neki!<br>Öltöztetem tovább'; };
+  let stage = 0; if (gift) $('gift').onclick = () => {
+    if (stage === 0) { stage = 1; sound('win'); $('gift').innerHTML = hogSvg({ ...p, w: { ...outfit(p), [gift[1]]: gift[0] } }, 'joy') + `<span>Új ruhád: ${gift[2]}<br>Felveszem!</span>`; }
+    else if (stage === 1) { stage = 2; p.w = { ...outfit(p), [gift[1]]: gift[0] }; p.t = Date.now(); save(); sfx.hog(5); redress(); $('gift').querySelector('span').innerHTML = 'Jól áll neki!<br>Öltöztetem tovább'; }
+    else openDress('game', gift[1]);
+  };
   if (!matchMedia('(prefers-reduced-motion:reduce)').matches) for (let i = 0; i < 16; i++) { const d = document.createElement('div'); d.className = 'petal'; d.style.left = (i * 6.1 + 1) + 'vw'; d.style.animationDelay = (i * 7 % 16) * .09 + 's'; d.innerHTML = `<svg viewBox="0 0 100 100"><use href="#${i % 3 ? 'fl' : 'flg'}"/></svg>`; document.body.append(d); setTimeout(() => d.remove(), 5200); }
 }
 

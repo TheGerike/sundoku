@@ -41,7 +41,7 @@ svg{display:block}[hidden]{display:none!important}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 /* telepítve: a kijelző kivágásai és az alsó sáv */
 .view{padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
-#share{width:100%;margin-top:10px;background:var(--bg)}.tip{font-size:15px;color:var(--soft);margin-top:12px;line-height:1.3}
+#share,#upd{width:100%;margin-top:10px;background:var(--bg)}.tip{font-size:15px;color:var(--soft);margin-top:12px;line-height:1.3}
 </style>
 </head>
 <body>
@@ -130,6 +130,7 @@ svg[viewBox^="-10"]{overflow:visible}
 #doit{grid-column:1/-1}
 #tools{display:grid;grid-template-columns:1fr 1.4fr 1fr;gap:10px;margin-top:8px}#tools .btn{padding:6px 8px}#tools svg{width:24px;height:24px;flex:none}
 #win{text-align:center;padding-top:2px}#win h2{font-size:26px}#win p{font-size:16px;margin:2px 0 8px}
+#gift .wob{animation:shake .7s infinite}.prog{display:flex;align-items:center;justify-content:center;gap:10px;flex-wrap:wrap}.dots{display:flex;gap:2px}.dots svg{width:22px;height:22px;opacity:.28;filter:grayscale(1)}.dots svg.in{opacity:1;filter:none}.dots .box{width:28px;height:28px;margin:-4px 0 0 4px;opacity:.75;filter:none}
 #win .row{display:grid;grid-template-columns:1fr 1.6fr;gap:10px}#gift{display:flex;align-items:center;justify-content:center;gap:10px;background:var(--sun);color:#3a2a00;border-radius:16px;padding:4px 12px;margin-bottom:10px;font-weight:700;width:100%}#gift svg{width:52px;height:52px}
 .c .r{transition:filter .15s}.c .m{opacity:.42;transition:opacity .15s}.c .x{opacity:0}.c.auto .x,.c.mark .x{opacity:1}.c.auto .m,.c.mark .m,.c.hog .m{opacity:0}.c.auto .r,.c.mark .r{filter:brightness(.78)}
 .c .h{display:none}.c.hog .h{display:block}.c.hog .x{opacity:0}
@@ -170,7 +171,7 @@ dialog h2{margin-bottom:12px}dialog .btn.go{width:100%;margin-top:16px;position:
 .add{display:flex;gap:8px;margin-top:6px}.add input{flex:1;font:inherit;font-size:17px;border:3px solid var(--line);border-radius:14px;padding:6px 12px;background:var(--bg);color:var(--ink);min-height:50px}
 </style>
 <dialog id="dRules" aria-label="Szabályok"><h2>Hogyan lakjanak a sünik?</h2><div class="rules" id="rlist"></div><p class="how"><b>Koppints egyet:</b> ágacska, ide biztosan nem ül süni. <b>Koppints még egyet:</b> süni. Harmadszorra újra üres. Ujjhúzással több ágacskát is letehetsz.</p><button class="btn go close">Értem, játsszunk!</button></dialog>
-<dialog id="dSet" aria-label="Beállítások"><h2>Beállítások</h2><div id="slist"></div><button class="btn" id="share">Elküldöm valakinek</button><p class="tip" id="inst">Legyen ikonja a telefonodon! iPhone-on Safariban: Megosztás, majd Főképernyőhöz adás. Androidon Chrome-ban: menü, majd Alkalmazás telepítése.</p><p class="tip">A haladás ezen a telefonon marad, a játék semmit nem küld el. Verzió: 1.2.1</p><button class="btn go close">Kész</button></dialog>
+<dialog id="dSet" aria-label="Beállítások"><h2>Beállítások</h2><div id="slist"></div><button class="btn" id="share">Elküldöm valakinek</button><p class="tip" id="inst">Legyen ikonja a telefonodon! iPhone-on Safariban: Megosztás, majd Főképernyőhöz adás. Androidon Chrome-ban: menü, majd Alkalmazás telepítése.</p><p class="tip">A haladás ezen a telefonon marad, a játék semmit nem küld el. Verzió: 1.3.0</p><button class="btn" id="upd">Frissítés keresése</button><button class="btn go close">Kész</button></dialog>
 <dialog id="dWho" aria-label="Ki játszik?"><h2>Ki játszik?</h2><p class="note">Mindenkinek külön mentése van. A régi akkor is megmarad, ha valaki elölről kezdi.</p><div id="plist"></div><p id="addT"></p><form class="add" id="addF"><input id="addN" maxlength="14" placeholder="Név" autocomplete="off" aria-label="Név"><button class="btn" id="addB">Hozzáadom</button></form><button class="btn go close">Kész</button></dialog>
 
 <script src="engine.js"></script>
@@ -181,7 +182,29 @@ dialog h2{margin-bottom:12px}dialog .btn.go{width:100%;margin-top:16px;position:
   const b = document.getElementById('share'), url = location.href.split('#')[0];
   b.onclick = async () => { try { if (navigator.share) await navigator.share({ title: 'Sündoku', text: 'Reklámmentes sünis logikai játék', url }); else { await navigator.clipboard.writeText(url); b.textContent = 'Link kimásolva'; } } catch {} };
   if (matchMedia('(display-mode:standalone)').matches || navigator.standalone) document.getElementById('inst').hidden = true;
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  /* Frissítés: megnyitáskor és visszatéréskor összeveti a verziót az élővel. Ha a szokásos út elakad (iPhone-on előfordul), kiüríti a tárat és újratölt.
+     Csak a kezdőlapon tölt újra, a mentésekhez nem nyúl. */
+  const V = '1.3.0', SW = navigator.serviceWorker, had = !!SW?.controller, T = 'sundoku-upd'; let ready = false, stuck = false, last = 0;
+  const calm = () => document.querySelector('.view.on')?.id === 'home' && !document.querySelector('dialog[open]');
+  const purge = async () => {
+    stuck = false; try { localStorage.setItem(T, Date.now()); } catch {}
+    try { for (const k of await caches.keys()) if (k.startsWith('sundoku-')) await caches.delete(k); await (await SW?.getRegistration())?.unregister(); await Promise.all(['./', 'game.js', 'engine.js', 'levels.js'].map(f => fetch(f, { cache: 'reload' }))); } catch {}
+    location.reload();
+  };
+  const step = () => { if (!calm()) return; if (ready) { ready = false; location.reload(); } else if (stuck) purge(); };
+  SW?.addEventListener('controllerchange', () => { if (had) { ready = true; step(); } }); setInterval(step, 1000);
+  async function check(byHand) {
+    if (!byHand && Date.now() - last < 6e4) return; last = Date.now(); let v;
+    try { v = (await (await fetch('version.json?friss=' + last, { cache: 'no-store' })).json()).v; } catch { return 'net'; }
+    if (v === V) return 'ok';
+    try { (await SW?.getRegistration())?.update().catch(() => {}); } catch {}
+    let t = 0; try { t = +localStorage.getItem(T) || 0; } catch {}
+    setTimeout(() => { if (!ready && (byHand || Date.now() - t > 9e5)) { stuck = true; step(); } }, 8000);
+    return 'new';
+  }
+  if (SW) SW.register('sw.js', { updateViaCache: 'none' }).then(() => check(), () => {});
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+  const u = document.getElementById('upd'); u.onclick = async () => { u.textContent = 'Keresem…'; const r = await check(true); u.textContent = { ok: 'Ez a legfrissebb verzió', net: 'Most nincs internet', new: 'Van új! Pár másodperc, és frissül' }[r]; if (r === 'new') setTimeout(() => document.querySelectorAll('dialog[open]').forEach(d => d.close()), 1500); };
   navigator.storage?.persist?.().catch(() => {});
 }
 </script>
