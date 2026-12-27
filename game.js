@@ -142,9 +142,10 @@ function home() {
   $('who').innerHTML = hogSvg(p) + '<span>' + esc(p.name) + '</span>';
   $('sceneSvg').innerHTML = `<g class="night"><path d="M344 92a21 21 0 1 0 17 33 18 18 0 0 1-17-33Z" fill="#fff4c2"/>${[[40, 90], [90, 60], [150, 100], [230, 50], [280, 110], [370, 120], [20, 140]].map(([x, y]) => `<circle class="glow" cx="${x}" cy="${y}" r="1.800" fill="#fff"/>`).join('')}</g>
   <g class="day"><circle cx="342" cy="112" r="23" fill="#ffd23f"/><g fill="#fff" opacity=".9"><path d="M30 118q2-16 18-14 8-14 22-4 16-2 16 18Z"/><path d="M262 138q2-12 14-10 6-10 18-3 12 0 12 13Z"/></g></g>
-  <path d="M0 190L60 140q14-10 28 2l40 32 50-46q16-12 32 2l60 52 44-34q14-8 26 2l60 40v110H0Z" fill="var(--hill1)"/><path d="M0 215q90-50 190-16t210-14v115H0Z" fill="var(--hill2)"/>
+  <g id="bgS"><path d="M0 190L60 140q14-10 28 2l40 32 50-46q16-12 32 2l60 52 44-34q14-8 26 2l60 40v110H0Z" fill="var(--hill1)"/><path d="M0 215q90-50 190-16t210-14v115H0Z" fill="var(--hill2)"/>
   <g fill="#fff" opacity=".85">${Array.from({ length: 15 }, (_, i) => `<path d="M${i * 28 + 2} 252v-34l7-8 7 8v34Z"/>`).join('')}<path d="M0 224h400v6H0zM0 240h400v6H0z"/></g>
-  <path d="M0 246q200-14 400 0v60H0Z" fill="var(--bg)"/>
+  <path d="M0 246q200-14 400 0v60H0Z" fill="var(--bg)"/></g>
+  ${[0, 800, -800, 1600].map(x => `<use href="#bgS" transform="translate(${x}) scale(-1 1)"/>`).join('')}${[800, -800].map(x => `<use href="#bgS" x="${x}"/>`).join('')}
   ${[[18, 200, 1, 62], [66, 222, 0, 40], [318, 214, 2, 42], [346, 194, 1, 64], [290, 232, 7, 32], [98, 236, 6, 30]].map(([x, y, m, s]) => `<path d="M${x + s / 2} ${y + s * .6}V${y + s + 14}" stroke="#2f7d3b" stroke-width="4"/><use href="#m${m}" x="${x}" y="${y}" width="${s}" height="${s}"/>`).join('')}
   <g transform="translate(128 134) scale(1.440)"><g class="sway">${hog(p, 'joy')}</g></g>
   <g class="night">${[[60, 190], [120, 170], [290, 180], [350, 170], [250, 270]].map(([x, y]) => `<circle class="glow" cx="${x}" cy="${y}" r="3" fill="#e8ff7a"/>`).join('')}</g>`;
