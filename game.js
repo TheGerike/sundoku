@@ -90,7 +90,7 @@ $('defs').innerHTML = MOTIF.map((m, i) => sym('m' + i, m)).join('') + Object.ent
   + sym('fl', petals(6, 24, 19, 14, '#f58fc0') + '<circle cx="50" cy="50" r="15" fill="#fff3b0"/>') + sym('flg', petals(8, 26, 19, 12, '#ffb400') + '<circle cx="50" cy="50" r="16" fill="#a85b00"/>');
 const APPLE = '<ellipse cx="50" cy="90" rx="24" ry="4" fill="#000" opacity=".2"/><path d="M50 34C36 22 14 28 14 54c0 22 16 36 27 36 4 0 6-2 9-2s5 2 9 2c11 0 27-14 27-36 0-26-22-32-36-20Z" fill="#d8262a" stroke="#fff" stroke-width="5" paint-order="stroke"/><path d="M26 44q5-8 13-8" stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none" opacity=".75"/>',
   STEM = '<path d="M50 36q-1-12 6-20" stroke="#5b3a1e" stroke-width="6" stroke-linecap="round" fill="none"/><path d="M57 24c4-13 18-15 26-12-4 12-15 17-26 12Z" fill="#2f8a3f"/>';
-$('defs').innerHTML += sym('box', '<rect x="14" y="42" width="72" height="48" rx="6" fill="#7b4ee0"/><rect x="8" y="30" width="84" height="20" rx="6" fill="#9b72f2"/><path d="M42 30h16v60H42Z" fill="#ffd23f"/><path d="M50 30C38 6 18 10 24 22c4 8 16 8 26 8ZM50 30C62 6 82 10 76 22c-4 8-16 8-26 8Z" fill="#ffd23f" stroke="#d99a00" stroke-width="2.500"/>') + sym('ap', APPLE + STEM) + sym('apb', APPLE + '<path d="M90 36c-9-3-15 2-15 9-8 0-11 7-8 13-6 4-4 13 3 15 1 6 8 9 14 6 6-9 10-30 6-43Z" fill="#fff3cf"/>' + STEM);
+$('defs').innerHTML += sym('owl', '<ellipse cx="50" cy="93" rx="28" ry="4" fill="#000" opacity=".18"/><path d="M20 20L34 26Q50 18 66 26L80 20Q86 40 84 60 82 92 50 92T16 60Q14 40 20 20Z" fill="#7a5a9e"/><path d="M17 50Q6 66 18 84 28 74 26 54ZM83 50q11 16-1 34-10-10-8-30Z" fill="#5d4180"/><path d="M50 56c16 0 22 12 20 24-3 9-11 12-20 12s-17-3-20-12c-2-12 4-24 20-24Z" fill="#e9dcf5"/><path d="M40 68q3 4 6 0M54 68q3 4 6 0M47 77q3 4 6 0M37 80q3 4 6 0M57 80q3 4 6 0" stroke="#7a5a9e" stroke-width="2.500" fill="none" stroke-linecap="round"/><circle cx="35" cy="42" r="15" fill="#fff"/><circle cx="65" cy="42" r="15" fill="#fff"/><circle cx="36" cy="43" r="7.500" fill="#2a1840"/><circle cx="64" cy="43" r="7.500" fill="#2a1840"/><circle cx="38.500" cy="40" r="2.500" fill="#fff"/><circle cx="66.500" cy="40" r="2.500" fill="#fff"/><g fill="none" stroke="#ffc928" stroke-width="3.500"><circle cx="35" cy="42" r="16"/><circle cx="65" cy="42" r="16"/><path d="M50 41h1"/></g><path d="M44 51L50 62 56 51Z" fill="#ffa62b"/><path d="M38 92v4M43 92v4M57 92v4M62 92v4" stroke="#ffa62b" stroke-width="4" stroke-linecap="round"/>') + sym('box', '<rect x="14" y="42" width="72" height="48" rx="6" fill="#7b4ee0"/><rect x="8" y="30" width="84" height="20" rx="6" fill="#9b72f2"/><path d="M42 30h16v60H42Z" fill="#ffd23f"/><path d="M50 30C38 6 18 10 24 22c4 8 16 8 26 8ZM50 30C62 6 82 10 76 22c-4 8-16 8-26 8Z" fill="#ffd23f" stroke="#d99a00" stroke-width="2.500"/>') + sym('ap', APPLE + STEM) + sym('apb', APPLE + '<path d="M90 36c-9-3-15 2-15 9-8 0-11 7-8 13-6 4-4 13 3 15 1 6 8 9 14 6 6-9 10-30 6-43Z" fill="#fff3cf"/>' + STEM);
 const OLD = [null, 'masni', 'koszoru', 'sal', 'eper', 'szemuveg', 'telisapka', 'szalma', 'fejhallgato', 'gomba', 'varazslo', 'korona', 'bukosisak', 'unikornis'];   // 1.1 előtti mentések ruhái
 const item = id => WEAR.find(w => w[0] === id);
 const outfit = p => { if (p.w) return p.w; const o = item(OLD[p.hat]); return o ? { [o[1]]: o[0] } : {}; };
@@ -98,11 +98,11 @@ const hog = (p, face = 'ok') => { const w = outfit(p), u = (id, c = '') => `<use
   return `<g style="--sp1:${c[0]};--sp2:${c[1]}">${it('b')}${u(c[0] ? 'bk' : 'bkr')}${u('f-' + face, 'class="f"')}${it('a')}${it('e')}${it('n')}${it('h')}${it('k')}</g>`; };
 const hogSvg = (p, face, vb = '-10 -14 120 114') => `<svg viewBox="${vb}" aria-hidden="true">${hog(p, face)}</svg>`;
 
-const openD = id => { const d = $(id); d.showModal(); d.scrollTop = 0; };
+const openD = id => { const d = $(id); d.tabIndex = -1; d.showModal(); d.focus({ preventScroll: true }); d.scrollTop = 0; };
 
 /* ---------- Mentés ---------- */
 const KEY = 'sundoku-v1', WIP = 'sundoku-wip-v1';
-const newP = (id, name) => ({ id, name, t: 0, hat: 1, w: null, own: [], col: 0, auto: 1, warn: 0, done: {}, end: {}, seen: 0 });
+const newP = (id, name) => ({ id, name, t: 0, hat: 1, w: null, own: [], col: 0, auto: 1, warn: 0, done: {}, end: {}, seen: 0, quiz: 1, lvl: 1 });
 let S = { players: [newP('p1', '1. játékos')], gone: {} }, D = { cur: 'p1', sound: 1, wip: {} };
 const get = k => { try { return JSON.parse(localStorage.getItem(k)); } catch { return null; } };
 const put = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} };
@@ -319,7 +319,7 @@ function play(id, from) {
 }
 function intro() {
   if (coach()) return autoHint();
-  const t = G.id === 'w0-1' ? 'Ügyes vagy! Most te jössz egyedül. Ha elakadsz, koppints a Segíts! gombra, és elmondom, mit látok.'
+  const t = G.id === 'w0-1' ? 'Ügyes vagy! Most te jössz egyedül. Ha elakadsz, a Segíts! gomb megmutatja, hol nézelődj.'
     : G.id === 'w0-3' ? 'Nagyobb a kert, öt süni keres helyet. Azzal az ágyással kezdd, ahol a legkevesebb hely van!'
     : G.L.w === 5 ? (G.L.i ? 'Ne feledd: minden alma fölött, alatt vagy mellette pontosan egy süni ül.' : 'Az alma elárul valamit: fölötte, alatta vagy mellette ül egy süni. Kezdd ott a keresést!')
     : G.L.i === 0 ? `${WORLDS[G.L.w][0]}: ${G.L.n} süni keresi a helyét. Itt is mindig ki lehet találni, sosem kell tippelni.`
@@ -364,7 +364,7 @@ function paint(fresh = -1) {
 }
 function say(t, face = 'ok', btn = null) {
   $('talk').innerHTML = hogSvg(me(), face) + '<div></div>'; const d = $('talk').lastChild, s = document.createElement('span'); s.textContent = t; d.append(s);
-  $('doit').hidden = !btn; for (const id of ['undo', 'hint', 'again']) $(id).hidden = !!btn; if (btn) { $('doit').textContent = btn[0]; $('doit').onclick = btn[1]; }
+  hintLabel(false); $('doit').hidden = !btn; for (const id of ['undo', 'hint', 'again']) $(id).hidden = !!btn; if (btn) { $('doit').textContent = btn[0]; $('doit').onclick = btn[1]; }
 }
 function nudge(k) { G.el[k][1].classList.remove('nudge'); void G.el[k][1].getBoundingClientRect(); G.el[k][1].classList.add('nudge'); setTimeout(() => G && G.el[k]?.[1].classList.remove('nudge'), 450); }
 function snap() { G.undo.push(G.st.join('')); if (G.undo.length > 300) G.undo.shift(); }
@@ -443,7 +443,52 @@ function showHint(soft) {
   say(soft ? h.text + (h.good.length ? ' Koppints rá kétszer!' : ' Koppints rá egyszer!') : h.text, h.face || 'ok', soft ? null : [h.btn, () => { snap(); h.act(); if (h.fresh >= 0) { sfx.hog(hogs().length - 1); bite(h.fresh); } else sfx.mark(); after(h.fresh ?? -1); }]);
 }
 const autoHint = () => showHint(true);
-$('hint').onclick = () => { if (G.won) return; G.helped++; sfx.help(); showHint(false); };
+/* Két lépcső: 1. rávezetés – megmutatja, hol érdemes nézelődni, de a megoldást nem; ingyen van, és nem viszi el az aranyvirágot.
+   2. teljes segítség – a Bagoly-próba három jó válaszáért. A beállításokban ki lehet kapcsolni. */
+function nudgeHint() {
+  const wrong = hogs().some(x => !G.sol.includes(x)), wm = G.sol.some(c => G.st[c] === 1), H = hogs(), W = { row: 'ezt a sort', col: 'ezt az oszlopot', reg: 'ezt az ágyást', apple: 'az alma körüli kockákat' };
+  const base = { bad: [], good: [], cause: [], tip: true, soft: true };
+  if (wrong) return { ...base, face: 'ouch', text: 'Valamelyik süni nem jó helyen ül. Nézd végig őket egyesével!' };
+  if (wm) return { ...base, text: 'Valahová ágacska került, pedig ott süni lakik. Melyik lehet az?' };
+  const cand = Uint8Array.from(G.st, (v, k) => v || P1(k) || H.some(x => G.P.sees[x][k]) ? 0 : 1), s = Engine.step(G.P, cand, H); if (!s) return null;
+  if (s.type === 1) return { ...base, cause: s.unit.cells, text: `Nézd meg jól ${W[s.unit.kind]}! Hány kocka maradt még szabadon?` };
+  if (s.type < 4) return { ...base, cause: s.unit.kind === 'apple' ? [...s.cause, s.unit.i] : s.cause, text: 'A kiemelt kockák egyikén biztosan süni lakik. Hová nem kerülhet emiatt másik süni?' };
+  return { ...base, cause: s.cause, text: s.lineIdx ? `Nézd együtt a kiemelt ágyásokat! Hány ${s.lines === 'row' ? 'sorban' : 'oszlopban'} férnek el a sünijeik?` : `Nézd együtt a kiemelt ${s.lines === 'row' ? 'sorokat' : 'oszlopokat'}! Hány ágyásban férnek el a sünijeik?` };
+}
+const hintLabel = on => { $('hint').querySelector('span').textContent = on ? 'Bagoly-próba' : 'Segíts!'; $('hint').classList.toggle('owl', on); };
+function askHelp() {
+  if (G.won) return;
+  if (!me().quiz) { G.helped++; sfx.help(); return showHint(false); }
+  if (G.hint?.tip) return openQuiz();
+  const n = nudgeHint(); if (!n) return; sfx.help(); G.hint = n; paint(); say(n.text + ' Ha így sem megy, a Bagoly-próbáért elmondom.', n.face || 'ok'); hintLabel(true);
+}
+/* --- Bagoly-próba --- */
+const FLOWER = ['Eper', 'Napraforgó', 'Nefelejcs', 'Levendula', 'Menta', 'Tök', 'Margaréta', 'Mályva', 'Káposzta'];
+const qdraw = { names: FLOWER, motif: i => `<svg viewBox="8 8 84 84" class="qm" style="background:${BEDS[i][1]}"><use href="#m${i}" width="100" height="100"/></svg>`, hog: w => hog({ col: me().col, w: w || outfit(me()) }) };
+let Q = null, qTimer = 0;
+function openQuiz() { G.q = G.q || { good: 0, kinds: Quiz.mix(Quiz.KINDS) }; openD('dQuiz'); ask(); }
+function ask() {
+  clearTimeout(qTimer); Q = Quiz.make(G.q.kinds[G.q.good], me().lvl, qdraw); Q.lock = false;
+  if (Q.peek) { view1(Q.peek.q, Q.peek.pic, ''); $('qopts').innerHTML = ''; qTimer = setTimeout(() => { if ($('dQuiz').open) face(); }, Q.peek.ms); } else face();
+}
+function view1(t, pic, msg) {
+  $('qstars').innerHTML = [0, 1, 2].map(i => `<svg viewBox="0 0 100 100" class="${i < G.q.good ? 'in' : ''}"><use href="#flg"/></svg>`).join('');
+  $('qq').textContent = t; $('qpic').innerHTML = pic || ''; $('qmsg').textContent = msg; $('qnext').hidden = true; $('dQuiz').scrollTop = 0;
+}
+function face() { view1(Q.q, Q.pic, ''); $('qopts').innerHTML = Q.opts.map((o, i) => `<button data-o="${i}">${o}</button>`).join(''); $('qopts').className = Q.opts.length === 3 ? 'three' : ''; }
+$('qopts').onclick = e => {
+  const b = e.target.closest('[data-o]'); if (!b || Q.lock) return; Q.lock = true; const good = +b.dataset.o === Q.ok;
+  $('qopts').querySelectorAll('button').forEach((x, i) => x.classList.add(i === Q.ok ? 'yes' : x === b ? 'nope' : 'rest'));
+  if (good) { G.q.good++; sound('hog' + (2 + G.q.good * 2)); } else sfx.bad();
+  $('qstars').querySelectorAll('svg').forEach((x, i) => x.classList.toggle('in', i < G.q.good));
+  const done = G.q.good === 3; $('qmsg').textContent = (good ? done ? 'Huhú, mindhárom megvan! ' : 'Huhú, ez az! ' : 'Majdnem! ') + Q.why;
+  $('qnext').textContent = done ? 'Kérem a segítséget!' : good ? 'Jöhet a következő' : 'Kérek másikat';
+  // rossz válasznál előbb legyen idő elolvasni a magyarázatot
+  qTimer = setTimeout(() => { $('qnext').hidden = false; $('qnext').scrollIntoView({ block: 'nearest' }); }, good ? 250 : 1800);
+};
+$('qnext').onclick = () => { if (G.q.good < 3) return ask(); G.q = null; $('dQuiz').close(); G.helped++; sfx.help(); showHint(false); };
+$('dQuiz').addEventListener('close', () => clearTimeout(qTimer));
+$('hint').onclick = askHelp;
 $('undo').onclick = () => { if (G.won || !G.undo.length) return sfx.off(); G.st = [...G.undo.pop()].map(Number); sfx.off(); after(); if (!G.hint && !G.alert) say('Visszaléptünk egyet.'); };
 $('again').onclick = () => { if (G.won || !G.st.some(Boolean)) return; snap(); G.st.fill(0); sfx.off(); after(); if (!coach()) say('Tiszta lappal! Ha meggondoltad magad, a Vissza gomb mindent visszahoz.'); };
 
@@ -479,13 +524,17 @@ let rules;
   const ap = `<div class="apr"><svg viewBox="0 0 300 300" aria-hidden="true">${[0, 1, 1, 0, 0, 1, 2, 2, 2].map((g, i) => `<rect x="${i % 3 * 100 + 2}" y="${(i / 3 | 0) * 100 + 2}" width="96" height="96" rx="10" fill="${BEDS[[4, 1, 3][g]][1]}"/>`).join('')}<use href="#apb" x="110" y="108" width="80" height="80"/><use href="#h-ok" x="206" y="105" width="88" height="88"/>${[[1, 0], [0, 1], [1, 2]].map(([x, y]) => `<rect x="${x * 100 + 14}" y="${y * 100 + 14}" width="72" height="72" rx="14" fill="none" stroke="#17351f" stroke-width="6" stroke-dasharray="12 10"/>`).join('')}</svg><p><b>Az alma szabálya</b><br>Minden alma fölött, alatt vagy közvetlenül mellette ül egy süni. Sarkosan nem számít. Az alma kockájára nem ülhet senki.</p></div>`;
   rules = on => { $('rlist').innerHTML = (on ? ap : '') + [['Minden ágyásban egy süni lakik.', A, [3], [0, 1]], ['Minden sorban csak egy süni lehet.', A, [3], [4, 5]], ['Minden oszlopban csak egy süni lehet.', A, [1], [4, 7]], ['A süni szúr! Még sarkosan sem érhetnek össze.', A, [4], [0, 1, 2, 3, 5, 6, 7, 8]]].map(([t, c, h, x]) => `<div>${mini(c, h, x)}<p>${t}</p></div>`).join(''); }; rules(false);
 }
-document.querySelectorAll('dialog').forEach(d => { d.querySelector('.close').onclick = () => d.close(); d.addEventListener('click', e => { if (e.target === d) d.close(); }); });
+document.querySelectorAll('dialog').forEach(d => { d.querySelector('.close').onclick = () => { if (d.id === 'dGate') gate = null; d.close(); }; if (d.id !== 'dQuiz') d.addEventListener('click', e => { if (e.target === d) d.close(); }); });
 function sndIcon() { $('snd').innerHTML = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9.500v5h3.500L12 18.500v-13L7.500 9.500Z" fill="currentColor"/>${D.sound ? '<path d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/>' : '<path d="M16 9.500l5 5M21 9.500l-5 5"/>'}</svg>`; $('snd').setAttribute('aria-pressed', !!D.sound); }
 function settings() {
-  const p = me(); $('slist').innerHTML = [['sound', D.sound, 'Hangok', 'Némított telefonon is szólhat. Kikapcsolva nem zavarja a zenédet.'], ['auto', p.auto, 'Automatikus ágacskák', 'A letett süni kizárt kockáit megjelöli.'], ['warn', p.warn, 'Szóljon, ha tévedek', 'A Tanulókertben mindig szól.']].map(([k, v, t, s]) => `<button class="sw" role="switch" data-s="${k}" aria-checked="${!!v}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i></i></button>`).join('') + `<div class="try" ${D.sound ? '' : 'hidden'}><p>Nem hallod? Koppints mindkettőre, és maradj annál, amelyik szól. A hangerőt közben a telefon oldalán állítsd.</p><button data-e="file" aria-pressed="${engine() === 'file'}">1. hang</button><button data-e="web" aria-pressed="${engine() === 'web'}">2. hang</button></div>` + '<button class="btn" id="setRules" style="width:100%;margin-top:10px;background:var(--bg)">Szabályok</button>';
+  const p = me(); $('slist').innerHTML = [['sound', D.sound, 'Hangok', 'Némított telefonon is szólhat. Kikapcsolva nem zavarja a zenédet.'], ['auto', p.auto, 'Automatikus ágacskák', 'A letett süni kizárt kockáit megjelöli.'], ['warn', p.warn, 'Szóljon, ha tévedek', 'A Tanulókertben mindig szól.']].map(([k, v, t, s]) => `<button class="sw" role="switch" data-s="${k}" aria-checked="${!!v}"><span>${t}${s ? `<small>${s}</small>` : ''}</span><i></i></button>`).join('') + `<div class="seg"><p>Segítség: ${esc(p.name)}</p>${[['1', 'Bagoly-próbával'], ['0', 'Szabadon']].map(([v, t]) => `<button data-g="quiz:${v}" aria-pressed="${!!p.quiz === (v === '1')}">${t}</button>`).join('')}</div>${p.quiz ? `<div class="seg"><p>Kérdések nehézsége</p>${[[1, '7–9 év'], [2, '10–12 év'], [3, 'Nagyoknak']].map(([v, t]) => `<button data-g="lvl:${v}" aria-pressed="${p.lvl === v}">${t}</button>`).join('')}</div>` : ''}` + `<div class="try" ${D.sound ? '' : 'hidden'}><p>Nem hallod? Koppints mindkettőre, és maradj annál, amelyik szól. A hangerőt közben a telefon oldalán állítsd.</p><button data-e="file" aria-pressed="${engine() === 'file'}">1. hang</button><button data-e="web" aria-pressed="${engine() === 'web'}">2. hang</button></div>` + '<button class="btn" id="setRules" style="width:100%;margin-top:10px;background:var(--bg)">Szabályok</button>';
   $('setRules').onclick = () => { rules(true); $('dSet').close(); openD('dRules'); };
 }
-$('slist').onclick = e => { const t = e.target.closest('[data-e]'); if (t) { D.eng = t.dataset.e; save(); sound('win'); return settings(); } const b = e.target.closest('[data-s]'); if (!b) return; const k = b.dataset.s; if (k === 'sound') { D.sound = D.sound ? 0 : 1; if (!D.sound) hush(); } else { me()[k] = me()[k] ? 0 : 1; me().t = Date.now(); } save(); settings(); sndIcon(); k === 'sound' ? sfx.help() : sfx.mark(); };
+let gate = null;   // a segítség beállítását felnőtt-kérdés védi, különben az első dolguk lenne kikapcsolni
+function openGate(k, v) { const a = 12 + Math.floor(Math.random() * 7), n = 6 + Math.floor(Math.random() * 4); gate = { k, v, ok: a * n }; $('gq').textContent = `Mennyi ${a} · ${n}?`; $('gin').value = ''; $('gmsg').textContent = ''; openD('dGate'); }
+$('gform').onsubmit = e => { e.preventDefault(); if (!gate) return; if (+$('gin').value !== gate.ok) { sfx.bad(); const g = gate; openGate2(g); return; } me()[gate.k] = gate.v; me().t = Date.now(); gate = null; save(); sfx.help(); $('dGate').close(); settings(); };
+const openGate2 = g => { $('dGate').close(); openGate(g.k, g.v); $('gmsg').textContent = 'Ez nem jó, itt egy másik.'; };
+$('slist').onclick = e => { const gb = e.target.closest('[data-g]'); if (gb) { const [k, v] = gb.dataset.g.split(':'); if (+me()[k] !== +v) { sfx.tap(); openGate(k, +v); } return; } const t = e.target.closest('[data-e]'); if (t) { D.eng = t.dataset.e; save(); sound('win'); return settings(); } const b = e.target.closest('[data-s]'); if (!b) return; const k = b.dataset.s; if (k === 'sound') { D.sound = D.sound ? 0 : 1; if (!D.sound) hush(); } else { me()[k] = me()[k] ? 0 : 1; me().t = Date.now(); } save(); settings(); sndIcon(); k === 'sound' ? sfx.help() : sfx.mark(); };
 $('gear').onclick = () => { settings(); openD('dSet'); };
 $('snd').onclick = () => { D.sound = D.sound ? 0 : 1; if (!D.sound) hush(); save(); sndIcon(); sfx.help(); };
 $('rulesB').onclick = () => openD('dRules');
@@ -530,5 +579,5 @@ function start(d) {
 const hot = window.claude?.hot;
 hot?.snapshot?.(() => { if (G && view === 'game') keep(); return { S, D, id: view === 'game' && !G.won ? G.id : null, from: G?.from || 'home' }; });
 if (hot?.ready) hot.ready(start); else start(hot?.data ?? {});
-window.__sun = { get G() { return G; }, get audio() { return { AC, OUT, bank, wav, TUNES }; }, level, play, show, findHint };
+window.__sun = { get G() { return G; }, get Q() { return Q; }, nudgeHint, get audio() { return { AC, OUT, bank, wav, TUNES }; }, level, play, show, findHint };
 }
