@@ -149,8 +149,8 @@ const total = p => Object.keys(p.done).length + Object.values(p.end).reduce((a, 
 const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || /Mac/.test(navigator.platform || '') && navigator.maxTouchPoints > 1;
 const P9 = [523.3, 587.3, 659.3, 784, 880, 1046.5, 1174.7, 1318.5, 1568];
 const TUNES = {
-  // két faág lágyan összekoccan: két rövid koppanás, tompa fahanggal
-  mark: [[540, 0, .075, .2, 's', 500], [1320, 0, .035, .05, 's'], ['zaj', 0, .012, 1400, .16], [660, .048, .065, .14, 's', 615], [1600, .048, .03, .035, 's'], ['zaj', .048, .01, 1600, .1]],
+  // két faág összekoccan: egyetlen rövid, tompa koppanás
+  mark: [[560, 0, .06, .2, 's'], [1380, 0, .028, .04, 's'], ['zaj', 0, .012, 1400, .14]],
   off: [[620, 0, .09, .25, 't', 380]], tap: [[760, 0, .06, .2, 't', 560]],
   crunch: [0, .11, .2].map((t, i) => ['zaj', .12 + t, .09, 1900 - i * 350, 1]),
   bad: [[392, 0, .18, .4, 't', 311], [294, .16, .3, .4, 't', 196]], help: [[784, 0, .35, .32, 's', 0, .3], [1174.7, .1, .45, .32, 's', 0, .3]],
@@ -201,8 +201,10 @@ function playWeb(name) {
   }
 }
 const engine = () => D.eng || (IOS ? 'file' : 'web');
+let lastMark = 0;
 function sound(name, eng = engine()) {
   if (!D.sound) return;
+  if (name === 'mark') { const t = performance.now(); if (t - lastMark < 90) return; lastMark = t; }   // gyors jelölésnél, húzásnál ne torlódjon
   try {
     if (navigator.audioSession && navigator.audioSession.type !== 'playback') navigator.audioSession.type = 'playback';
     if (eng === 'file') playFile(name)?.catch?.(() => { try { playWeb(name); } catch {} }); else playWeb(name);
